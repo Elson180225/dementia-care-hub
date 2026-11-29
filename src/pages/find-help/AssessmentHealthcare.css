@@ -1559,3 +1559,14 @@ span:first-child {
   .assessment-page *, .assessment-page *::before, .assessment-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .assessment-page .assessment-provider-card:hover, .assessment-page .assessment-check-item:hover { transform: none; }
 }
+
+/* Provider photo at the top of a card (shown only when a photo is provided) */
+.assessment-provider-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 20px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: var(--color-purple-100);
+}
