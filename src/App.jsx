@@ -8,6 +8,7 @@ import {
 
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
+import CinematicStage from "./components/CinematicStage/CinematicStage";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 
 import ProjectServices from "./pages/ProjectServices";
@@ -118,6 +119,7 @@ function App() {
           <Header />
           <TranslationNotice />
           <WelcomeGuide />
+          <CinematicStage />
         </PublicOnly>
         <TrainerProvider>
 

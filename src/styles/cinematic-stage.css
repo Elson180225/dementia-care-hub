@@ -1,0 +1,233 @@
+/* ============================================================
+   CINEMATIC STAGE (RCBC feedback, Sprint 3)
+   Page banners are light. The reading sections below them sit on a
+   dark purple "stage" with soft glows and a faint grid, and the cards
+   on it stay light so longer text is still easy to read.
+   Portal and admin pages (tp-page, tp-main, translation-workspace) are
+   not affected.
+============================================================ */
+
+:root {
+  --stage-text: #f6f1fb;
+  --stage-muted: #ddd0ec;
+  --stage-link: #ffd46f;
+  --banner-ink: #2f1450;
+  --banner-muted: #4f3a68;
+}
+
+/* ---------- Light page banners ---------- */
+main :is(
+  .understand-hero,
+  .find-help-hero,
+  .assessment-hero,
+  .support-services-hero,
+  .government-hero,
+  .caregiver-hero,
+  .caregiver-subpage-hero,
+  .module-hero,
+  .about-hero,
+  .equipment-hero,
+  .contact-hero,
+  .rf-intro,
+  .policy-hero
+),
+main.dcs-registry-page > header {
+  background:
+    radial-gradient(55% 80% at 88% 8%, rgba(247, 168, 27, 0.16), transparent 62%),
+    radial-gradient(50% 75% at 6% 100%, rgba(122, 82, 173, 0.16), transparent 66%),
+    linear-gradient(rgba(69, 32, 109, 0.05) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(69, 32, 109, 0.05) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(135deg, #fdfbff 0%, #f1e9fa 100%) !important;
+  background-color: #f6f0fc !important;
+  color: var(--banner-ink);
+}
+
+/* Remove decorative white rings that only suited the dark banner */
+main.rf-page .rf-intro::after {
+  border-color: rgba(93, 47, 145, 0.14);
+  box-shadow: 0 0 0 38px rgba(93, 47, 145, 0.04), 0 0 0 78px rgba(247, 168, 27, 0.08);
+}
+
+main :is(
+  .understand-hero,
+  .find-help-hero,
+  .assessment-hero,
+  .support-services-hero,
+  .government-hero,
+  .caregiver-hero,
+  .caregiver-subpage-hero,
+  .module-hero,
+  .about-hero,
+  .equipment-hero,
+  .contact-hero,
+  .rf-intro,
+  .policy-hero
+) :is(h1, h2, h3, p, li, span, small, strong, em, dt, dd, time, label):not(:is(.hero-photo-card, .hero-photo-card *, [class*="card"], [class*="card"] *, [class*="btn"], [class*="btn"] *, [class*="button"], [class*="button"] *)),
+main.dcs-registry-page > header :is(h1, p) {
+  color: var(--banner-ink);
+  -webkit-text-fill-color: currentColor;
+  text-shadow: none;
+}
+
+main :is(
+  .understand-hero,
+  .find-help-hero,
+  .assessment-hero,
+  .support-services-hero,
+  .government-hero,
+  .caregiver-hero,
+  .caregiver-subpage-hero,
+  .module-hero,
+  .about-hero,
+  .equipment-hero,
+  .contact-hero,
+  .rf-intro,
+  .policy-hero
+) :is(p, li):not(:is(.hero-photo-card, .hero-photo-card *, [class*="card"], [class*="card"] *)) {
+  color: var(--banner-muted);
+}
+
+/* Banner intro text that a page set to white */
+main.rf-page .rf-intro p:not(.rf-eyebrow) {
+  color: var(--banner-muted);
+}
+
+/* Small labels above banner headings: deep purple on a soft pill */
+main :is(
+  .understand-hero .understand-eyebrow,
+  .find-help-kicker,
+  .assessment-kicker,
+  .support-services-kicker,
+  .government-kicker,
+  .caregiver-hero .caregiver-eyebrow,
+  .caregiver-subpage-hero .caregiver-eyebrow,
+  .contact-kicker,
+  .equipment-eyebrow,
+  .module-hero [class*="eyebrow"],
+  .module-hero [class*="kicker"],
+  .about-hero [class*="kicker"],
+  .rf-intro .rf-eyebrow,
+  .policy-hero .policy-eyebrow
+) {
+  color: var(--color-purple-600) !important;
+  -webkit-text-fill-color: currentColor;
+  border-color: rgba(93, 47, 145, 0.25);
+}
+
+/* Banner links that are not buttons */
+main :is(
+  .understand-hero,
+  .find-help-hero,
+  .assessment-hero,
+  .support-services-hero,
+  .government-hero,
+  .caregiver-hero,
+  .caregiver-subpage-hero,
+  .module-hero,
+  .about-hero,
+  .equipment-hero,
+  .contact-hero,
+  .rf-intro,
+  .policy-hero
+) a:not([class*="btn"], [class*="button"]) {
+  color: var(--color-purple-600);
+}
+
+/* Outline buttons that were white-on-purple become purple-on-light */
+main :is(
+  .understand-hero,
+  .find-help-hero,
+  .assessment-hero,
+  .support-services-hero,
+  .government-hero,
+  .caregiver-hero,
+  .caregiver-subpage-hero,
+  .module-hero,
+  .about-hero,
+  .equipment-hero,
+  .contact-hero,
+  .rf-intro
+) :is(a, button):is([class*="secondary"], [class*="outline"], [class*="ghost"]) {
+  color: var(--color-purple-700);
+  border-color: rgba(69, 32, 109, 0.35);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Dark reading stage ---------- */
+main:is(
+  .understand-page,
+  .find-help-page,
+  .assessment-page,
+  .support-services-page,
+  .government-page,
+  .equipment-page,
+  .rf-page,
+  .caregiver-page,
+  .module-page,
+  .education-events-page,
+  .about-page,
+  .contact-page,
+  .policy-page,
+  .dcs-registry-page,
+  .listing-request-page
+) {
+  background:
+    radial-gradient(40% 30% at 92% 12%, rgba(247, 168, 27, 0.12), transparent 70%),
+    radial-gradient(45% 35% at 4% 60%, rgba(122, 82, 173, 0.45), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(180deg, #4a2276 0%, #2f1450 100%);
+  background-color: #351552;
+}
+
+/* Section bands under the banner let the stage show through */
+:is(
+  main.understand-page, main.find-help-page, main.assessment-page,
+  main.support-services-page, main.government-page, main.equipment-page,
+  main.rf-page, main.caregiver-page, main.module-page, main.education-events-page,
+  main.about-page, main.contact-page, main.policy-page, main.dcs-registry-page,
+  main.listing-request-page
+) > :not(:is(
+  .understand-hero, .find-help-hero, .assessment-hero, .support-services-hero,
+  .government-hero, .caregiver-hero, .caregiver-subpage-hero, .module-hero,
+  .about-hero, .equipment-hero, .contact-hero, .rf-intro, .policy-hero, header
+)),
+main.module-page > .module-main > section,
+main.module-page > .module-main > div,
+main.understand-page > .page-jump-nav {
+  background: transparent !important;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Text sitting straight on the stage turns light. The CinematicStage
+   component marks it with data-on-stage; text on light cards, notices,
+   buttons and form fields keeps its own colours. */
+main [data-on-stage] {
+  color: var(--stage-text) !important;
+  -webkit-text-fill-color: currentColor;
+}
+
+main a[data-on-stage] {
+  color: var(--stage-link) !important;
+}
+
+/* Cards on the stage get a soft glow edge */
+:is(
+  main.understand-page, main.find-help-page, main.assessment-page,
+  main.support-services-page, main.government-page, main.equipment-page,
+  main.rf-page, main.caregiver-page, main.module-page, main.education-events-page,
+  main.about-page, main.contact-page, main.policy-page, main.dcs-registry-page,
+  main.listing-request-page
+) [class*="card"]:not([class*="card"] [class*="card"]) {
+  box-shadow: 0 0 0 1px rgba(255, 212, 111, 0.14), 0 18px 44px rgba(10, 3, 20, 0.35);
+}
+
+@media print {
+  main,
+  main * {
+    background: none !important;
+    color: #000000 !important;
+    -webkit-text-fill-color: #000000 !important;
+    box-shadow: none !important;
+  }
+}

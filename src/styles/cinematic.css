@@ -14,30 +14,9 @@
   --cine-heading-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* 1. Page banners: deep purple to near black, soft glows and a faint grid */
-main :is(
-  .understand-hero,
-  .find-help-hero,
-  .assessment-hero,
-  .support-services-hero,
-  .government-hero,
-  .caregiver-hero,
-  .caregiver-subpage-hero,
-  .module-hero,
-  .about-hero,
-  .equipment-hero,
-  .contact-hero
-) {
-  background:
-    radial-gradient(55% 80% at 88% 8%, var(--cine-glow-gold), transparent 62%),
-    radial-gradient(50% 75% at 6% 100%, var(--cine-glow-purple), transparent 66%),
-    linear-gradient(var(--cine-line) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(90deg, var(--cine-line) 1px, transparent 1px) 0 0 / 56px 56px,
-    linear-gradient(135deg, var(--cine-deep) 0%, var(--cine-ink) 100%);
-  background-color: var(--cine-ink);
-}
-
-/* 2. Banner headings: clean sans-serif with a white-to-lilac fade */
+/* 1-2. Page banners are LIGHT (RCBC feedback): soft lilac with a faint grid
+   and warm glow. Their colours live in cinematic-stage.css with the dark
+   reading sections, so both halves of the look are kept together. */
 main :is(
   .understand-hero,
   .find-help-hero,
@@ -55,10 +34,6 @@ main :is(
   font-family: var(--cine-heading-font);
   font-weight: 800;
   letter-spacing: -0.015em;
-  /* Solid white with a soft glow. A gradient clipped to the text faded the
-     last line and cut off the edges of letters such as C, g and y. */
-  color: #ffffff;
-  text-shadow: 0 2px 28px rgba(122, 82, 173, 0.55);
 }
 
 /* 3. Small labels above banner headings: wide letter spacing */
@@ -160,10 +135,10 @@ main section.equipment-hero > :is(.equipment-hero-left, .equipment-hero-right) {
 }
 
 main section.equipment-hero .equipment-hero-card-controls > span {
-  color: var(--color-purple-200);
+  color: var(--color-purple-600);
 }
 
-/* Footer: the same deep background and glow as the page banners */
+/* Footer: the same deep background and glow as the reading sections */
 .site-footer {
   background:
     radial-gradient(45% 70% at 92% 0%, var(--cine-glow-gold), transparent 60%),
