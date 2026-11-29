@@ -113,13 +113,7 @@ video {
 
 /* The header is always visible, so links jumped to with # land below it. */
 :is(html, body) {
-  scroll-padding-top: 170px;
-}
-
-@media (max-width: 1360px) {
-  :is(html, body) {
-    scroll-padding-top: 100px;
-  }
+  scroll-padding-top: 100px;
 }
 
 .site-header a:focus-visible,
