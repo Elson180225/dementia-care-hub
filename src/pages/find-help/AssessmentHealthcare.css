@@ -1561,12 +1561,28 @@ span:first-child {
 }
 
 /* Provider photo at the top of a card (shown only when a photo is provided) */
+.assessment-provider-figure {
+  margin: 0 0 20px;
+}
+
 .assessment-provider-photo {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
-  margin-bottom: 20px;
   object-fit: cover;
   border-radius: 14px;
   background: var(--color-purple-100);
+}
+
+/* Photo credit required by the Creative Commons licence */
+.assessment-provider-credit {
+  margin-top: 6px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--color-text-muted, #6b6478);
+}
+
+.assessment-provider-credit a {
+  color: inherit;
+  text-decoration: underline;
 }

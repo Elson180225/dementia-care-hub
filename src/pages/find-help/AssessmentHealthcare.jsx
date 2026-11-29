@@ -708,13 +708,26 @@ function AssessmentHealthcare() {
                   className="assessment-provider-card"
                 >
                   {provider.image ? (
-                    <img
-                      className="assessment-provider-photo"
-                      src={provider.image}
-                      alt={provider.imageAlt || provider.name}
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <figure className="assessment-provider-figure">
+                      <img
+                        className="assessment-provider-photo"
+                        src={provider.image}
+                        alt={provider.imageAlt || provider.name}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      {provider.imageCredit && (
+                        <figcaption className="assessment-provider-credit">
+                          {provider.imageCreditUrl ? (
+                            <a href={provider.imageCreditUrl} target="_blank" rel="noopener noreferrer">
+                              {provider.imageCredit}
+                            </a>
+                          ) : (
+                            provider.imageCredit
+                          )}
+                        </figcaption>
+                      )}
+                    </figure>
                   ) : (
                     <div className="assessment-provider-visual" aria-hidden="true">
                       <AssessmentVisualIcon

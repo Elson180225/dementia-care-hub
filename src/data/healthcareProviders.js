@@ -1,8 +1,20 @@
+// Hospital photos from Wikimedia Commons (CC BY-SA). Keep the credit with each photo.
+import sarawakGeneralHospitalPhoto from "../assets/providers/sarawak-general-hospital.jpg";
+import hospitalSibuPhoto from "../assets/providers/hospital-sibu.jpg";
+
 const healthcareProviders = [
   {
     id: "health-001",
 
     name: "Sarawak General Hospital",
+
+    image: sarawakGeneralHospitalPhoto,
+
+    imageAlt: "Front gate and main buildings of Sarawak General Hospital, Kuching",
+
+    imageCredit: "Photo: Kok Sen Wai, CC BY-SA 3.0, via Wikimedia Commons",
+
+    imageCreditUrl: "https://commons.wikimedia.org/wiki/File:27_August_2011_Sarawak_General_Hospital.jpg",
 
     type: "Government Hospital",
 
@@ -136,6 +148,14 @@ const healthcareProviders = [
     id: "health-004",
 
     name: "Hospital Sibu",
+
+    image: hospitalSibuPhoto,
+
+    imageAlt: "Main building of Hospital Sibu seen across the front lawn",
+
+    imageCredit: "Photo: Cerevisae, CC BY-SA 4.0, via Wikimedia Commons",
+
+    imageCreditUrl: "https://commons.wikimedia.org/wiki/File:Front_view_of_Sibu_Hospital_main_building.jpg",
 
     type: "Government Hospital",
 
