@@ -41,11 +41,6 @@
 .event-detail-toolbar, .registration-window-header { gap: 12px; }
 .event-detail-toolbar > span, .registration-window-header > div { min-width: 0; overflow-wrap: anywhere; }
 
-@media (max-width: 1360px) {
-  /* Keep the phone/tablet menu reachable before the first scroll. */
-  .site-header { position: sticky; }
-  .site-header-hidden { transform: none; opacity: 1; pointer-events: auto; }
-}
 @media (max-width: 1024px) {
   .module-main :is(.activity-grid, .resource-grid, .planned-topics-grid, .events-cards-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));

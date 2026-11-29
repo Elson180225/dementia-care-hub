@@ -111,11 +111,15 @@ video {
 
 /* SCRUM-227 — Accessible header navigation */
 
-.site-header-hidden:focus-within {
-  transform: translateY(0);
-  opacity: 1;
-  pointer-events: auto;
-  transition: none;
+/* The header is always visible, so links jumped to with # land below it. */
+:is(html, body) {
+  scroll-padding-top: 170px;
+}
+
+@media (max-width: 1360px) {
+  :is(html, body) {
+    scroll-padding-top: 100px;
+  }
 }
 
 .site-header a:focus-visible,

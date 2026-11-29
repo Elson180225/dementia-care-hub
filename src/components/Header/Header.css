@@ -2,8 +2,10 @@
    HEADER ROOT
 ============================================================ */
 
+/* Sticky: the header takes its own space at the top, so it never covers the
+   page banner, and stays in view while scrolling. */
 .site-header {
-  position: fixed;
+  position: sticky;
 
   top: 0;
   left: 0;
@@ -23,22 +25,6 @@
 
   box-shadow:
     0 7px 25px rgba(69, 32, 109, 0.08);
-}
-
-.site-header-hidden {
-  transform: translateY(-110%);
-
-  opacity: 0;
-
-  pointer-events: none;
-}
-
-.site-header-visible {
-  transform: translateY(0);
-
-  opacity: 1;
-
-  pointer-events: auto;
 }
 
 .header-container {

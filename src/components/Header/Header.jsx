@@ -362,7 +362,6 @@ function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [languageOpen, setLanguageOpen] = useState(false);
-  const [showHeader, setShowHeader] = useState(false);
 
   const languageWrapperRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
@@ -391,23 +390,6 @@ function Header() {
     };
   }, [languageOpen]);
 
-  /* SHOW HEADER AFTER USER SCROLLS */
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 120) {
-        setShowHeader(true);
-      } else {
-        setShowHeader(false);
-      }
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
   const closeMobileMenu = () => {
     setMobileOpen(false);
     setOpenMenu(null);
@@ -417,11 +399,8 @@ function Header() {
 
   return (
     <>
-      <header
-        className={`site-header ${
-          showHeader ? "site-header-visible" : "site-header-hidden"
-        }`}
-      >
+      {/* Always shown, so the menu is there as soon as a page opens. */}
+      <header className="site-header">
         {/* ===================================================
             TOP BAR
         =================================================== */}
