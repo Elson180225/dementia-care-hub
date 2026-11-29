@@ -60,6 +60,9 @@ main :is(
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+  /* The gradient only paints inside the heading box; this room stops the
+     tails of g, j, p, q and y being cut off. */
+  padding-bottom: 0.14em;
 }
 
 /* 3. Small labels above banner headings: wide letter spacing */

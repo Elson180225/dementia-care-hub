@@ -707,11 +707,21 @@ function AssessmentHealthcare() {
                   key={provider.id}
                   className="assessment-provider-card"
                 >
-                  <div className="assessment-provider-visual" aria-hidden="true">
-                    <AssessmentVisualIcon
-                      type={provider.pathway === "government" ? "hospital" : "clinic"}
+                  {provider.image ? (
+                    <img
+                      className="assessment-provider-photo"
+                      src={provider.image}
+                      alt={provider.imageAlt || provider.name}
+                      loading="lazy"
+                      decoding="async"
                     />
-                  </div>
+                  ) : (
+                    <div className="assessment-provider-visual" aria-hidden="true">
+                      <AssessmentVisualIcon
+                        type={provider.pathway === "government" ? "hospital" : "clinic"}
+                      />
+                    </div>
+                  )}
 
                   <div className="assessment-provider-top">
                     <span>
