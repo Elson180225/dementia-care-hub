@@ -5219,3 +5219,275 @@ translations.zh.header.menu.dcsTrainingCertification = headerMenuLocales.zh.dcsT
 addMissingCopy(translations.ms, translations.en);
 addMissingCopy(translations.zh, translations.en);
 addSupplementalCopy(translations);
+
+// Shorter, plain-language section text (Sprint 3 client feedback: "less wordy").
+// Each entry is [English, Bahasa Malaysia, Chinese]. Malay and Chinese still need
+// RCBC approval in Admin > Translations before they show on the public site.
+const conciseCopy = {
+  'footer/desc': [
+    'Dementia information, resources and support for people with dementia, carers and families.',
+    'Maklumat, sumber dan sokongan demensia untuk penghidap demensia, penjaga dan keluarga.',
+    '为失智症患者、照顾者和家人提供失智症信息、资源与支持。',
+  ],
+  'understandDementia/healthyIntro': [
+    'Explore four topics and selected RCBC webinars (pending RCBC approval). General education only, not medical advice.',
+    'Terokai empat topik dan webinar RCBC terpilih (menunggu kelulusan RCBC). Pendidikan umum sahaja, bukan nasihat perubatan.',
+    '浏览四个主题和精选的 RCBC 网络研讨会（待 RCBC 批准）。仅供一般教育，并非医疗建议。',
+  ],
+  'learnEvents/pageInfo/online-education/intro': [
+    'Yearly RCBC webinars, trainer webinars and recorded talks you can watch anytime.',
+    'Webinar tahunan RCBC, webinar jurulatih dan rakaman ceramah yang boleh ditonton bila-bila masa.',
+    'RCBC 年度网络研讨会、培训师研讨会，以及可随时观看的讲座录像。',
+  ],
+  'learnEvents/pageInfo/physical-education/intro': [
+    'In-person Dementia Care Series (DCS) courses for families, future trainers and care workers.',
+    'Kursus Dementia Care Series (DCS) secara bersemuka untuk keluarga, bakal jurulatih dan pekerja penjagaan.',
+    '面向家庭、未来培训师和护理人员的线下失智症护理系列（DCS）课程。',
+  ],
+  'learnEvents/pageInfo/certified-trainers/intro': [
+    'Trainers who completed DCS-TTT, with their certificate, location and language.',
+    'Jurulatih yang telah menamatkan DCS-TTT, berserta sijil, lokasi dan bahasa mereka.',
+    '已完成 DCS-TTT 的培训师，附有证书、所在地和语言信息。',
+  ],
+  'learnEvents/pageInfo/upcoming-calendar/intro': [
+    'Find online and in-person activities by type, city and language. Click one to see details and register.',
+    'Cari aktiviti dalam talian dan bersemuka mengikut jenis, bandar dan bahasa. Klik untuk butiran dan pendaftaran.',
+    '按类型、城市和语言查找线上及线下活动。点击即可查看详情并报名。',
+  ],
+  'learnEvents/rcbcDesc': [
+    'A yearly public webinar on dementia. Past recordings stay available to watch.',
+    'Webinar awam tahunan tentang demensia. Rakaman lepas masih boleh ditonton.',
+    '每年一次的失智症公开网络研讨会，往年录像仍可观看。',
+  ],
+  'learnEvents/showcaseDesc': [
+    'Choose your role to see courses, dates and how to register.',
+    'Pilih peranan anda untuk melihat kursus, tarikh dan cara mendaftar.',
+    '选择您的身份，查看课程、日期和报名方式。',
+  ],
+  'learnEvents/eventsSection/outreachDesc': [
+    'In May, Batch 2 trainers from Kapit, Betong and Sibu spent three days learning to serve their communities.',
+    'Pada bulan Mei, jurulatih Kumpulan 2 dari Kapit, Betong dan Sibu menghabiskan tiga hari belajar untuk berkhidmat kepada komuniti mereka.',
+    '五月，来自加帛、木中和诗巫的第二批培训学员用三天时间学习如何服务社区。',
+  ],
+  'learnEvents/eventsSection/sibuBatch2Desc': [
+    'In May, Batch 2 trainers from Kapit, Betong and Sibu spent three days learning to serve their communities.',
+    'Pada bulan Mei, jurulatih Kumpulan 2 dari Kapit, Betong dan Sibu menghabiskan tiga hari belajar untuk berkhidmat kepada komuniti mereka.',
+    '五月，来自加帛、木中和诗巫的第二批培训学员用三天时间学习如何服务社区。',
+  ],
+  'learnEvents/eventsSection/photo1Desc': [
+    'Trainers from Kapit, Betong and Sibu spent three days building dementia care skills.',
+    'Jurulatih dari Kapit, Betong dan Sibu menghabiskan tiga hari membina kemahiran penjagaan demensia.',
+    '来自加帛、木中和诗巫的培训学员用三天时间提升失智症护理技能。',
+  ],
+  'learnEvents/eventsSection/photo2Desc': [
+    'Months later, the Sibu training still shapes how trainers teach and how carers feel supported.',
+    'Beberapa bulan kemudian, latihan di Sibu masih membentuk cara jurulatih mengajar dan cara penjaga disokong.',
+    '数月过去，诗巫的培训仍在影响培训师的教学方式和照顾者获得的支持。',
+  ],
+  'learnEvents/eventsSection/pillar1Desc': [
+    'Participants from across divisions spent three days learning and role-playing together.',
+    'Peserta dari pelbagai bahagian menghabiskan tiga hari belajar dan main peranan bersama.',
+    '来自各省的学员用三天时间一起学习和进行角色扮演。',
+  ],
+  'learnEvents/eventsSection/pillar2Desc': [
+    'What started in Sibu lives on in how trainers teach and carers feel supported.',
+    'Apa yang bermula di Sibu terus hidup dalam cara jurulatih mengajar dan penjaga disokong.',
+    '在诗巫播下的种子，延续在培训师的教学和照顾者获得的支持中。',
+  ],
+  'learnEvents/eventsSection/pillar3Desc': [
+    'Batch 2 still shapes our work towards a dementia-friendly Sarawak.',
+    'Kumpulan 2 terus membentuk usaha kami ke arah Sarawak yang mesra demensia.',
+    '第二批培训持续推动我们建设失智症友善的砂拉越。',
+  ],
+  'learnEvents/eventsSection/finderDesc': [
+    'Browse talks, expos, workshops and forums across Sarawak. Click a card for details.',
+    'Lihat ceramah, ekspo, bengkel dan forum di seluruh Sarawak. Klik kad untuk butiran.',
+    '浏览砂拉越各地的讲座、展览、工作坊和论坛。点击卡片查看详情。',
+  ],
+  'learnEvents/eventsSection/exploreDesc': [
+    'Browse talks, expos, workshops and forums across Sarawak. Click a card for details.',
+    'Lihat ceramah, ekspo, bengkel dan forum di seluruh Sarawak. Klik kad untuk butiran.',
+    '浏览砂拉越各地的讲座、展览、工作坊和论坛。点击卡片查看详情。',
+  ],
+  'learnEvents/eventsSection/mediaDesc': [
+    'News stories about RCBC Hope Care, public dialogues and trainer education.',
+    'Berita tentang RCBC Hope Care, dialog awam dan pendidikan jurulatih.',
+    '关于 RCBC Hope Care、公众对话和培训师教育的新闻报道。',
+  ],
+  'learnEvents/certifiedTrainersSection/heroSub': [
+    'Health professionals certified under DCS-TTT, bringing real care experience to every session.',
+    'Profesional kesihatan yang diperakui di bawah DCS-TTT, membawa pengalaman penjagaan sebenar ke setiap sesi.',
+    '获 DCS-TTT 认证的医疗专业人员，为每堂课带来真实的护理经验。',
+  ],
+  'learnEvents/certifiedTrainersSection/clinicalFacilitatorsSub': [
+    'Doctors and hospital staff certified by ADFM to run DCS-Family sessions.',
+    'Doktor dan kakitangan hospital yang diperakui oleh ADFM untuk mengendalikan sesi DCS-Family.',
+    '获 ADFM 认证、可主持 DCS-Family 课程的医生和医院人员。',
+  ],
+  'learnEvents/certifiedTrainersSection/pathwaySteps/0/desc': [
+    'Learn the types of dementia, how it progresses and person-centred care (ADFM syllabus).',
+    'Pelajari jenis demensia, perkembangannya dan penjagaan berpusatkan individu (sukatan ADFM).',
+    '学习失智症的类型、病程发展和以人为本的护理（ADFM 课程大纲）。',
+  ],
+  'learnEvents/certifiedTrainersSection/pathwaySteps/2/desc': [
+    'Run friendly, hands-on workshops that teach practical daily skills.',
+    'Kendalikan bengkel mesra dan praktikal yang mengajar kemahiran harian.',
+    '主持亲切、实用的工作坊，传授日常照护技巧。',
+  ],
+  'caregiverSupport/lead': [
+    'Practical tips, resources, training and community support for families and carers.',
+    'Tip praktikal, sumber, latihan dan sokongan komuniti untuk keluarga dan penjaga.',
+    '为家人和照顾者提供实用建议、资源、培训和社区支持。',
+  ],
+  'caregiverSupport/guidanceIntro': [
+    'Pick a topic for ideas you can adapt to the person you support.',
+    'Pilih topik untuk idea yang boleh disesuaikan dengan orang yang anda jaga.',
+    '选择一个主题，获取可根据被照顾者情况调整的建议。',
+  ],
+  'caregiverSupport/guidanceDisclaimer': [
+    'Everyone is different. Adapt these tips, and ask a professional when needed.',
+    'Setiap orang berbeza. Sesuaikan tip ini dan dapatkan nasihat profesional jika perlu.',
+    '每个人情况不同。请灵活运用这些建议，必要时咨询专业人士。',
+  ],
+  'caregiverSupport/crosslinkText': [
+    'Looking for assessments, respite care, care homes or equipment? See Find Help & Support.',
+    'Mencari penilaian, penjagaan rehat, pusat jagaan atau peralatan? Lihat Cari Bantuan & Sokongan.',
+    '需要评估、暂托护理、护理院或辅助器材？请前往「寻求帮助与支持」。',
+  ],
+  'caregiverSupport/stillLookingDesc': [
+    'See services, equipment and learning resources, or contact the project team.',
+    'Lihat perkhidmatan, peralatan dan sumber pembelajaran, atau hubungi pasukan projek.',
+    '查看服务、器材和学习资源，或联系项目团队。',
+  ],
+  'caregiverSupport/partOfGroupDesc': [
+    'Run a group? Contact the project team to be listed. Listings are reviewed before they go live.',
+    'Mengendalikan kumpulan? Hubungi pasukan projek untuk disenaraikan. Senarai disemak sebelum dipaparkan.',
+    '您在运营支持小组吗？请联系项目团队申请列入。所有名单在发布前都会经过审核。',
+  ],
+  'caregiverSupport/emptyComingSoonDesc': [
+    'No organisations are listed yet. Reviewed groups will appear here.',
+    'Belum ada organisasi disenaraikan. Kumpulan yang telah disemak akan dipaparkan di sini.',
+    '目前尚无机构列入。经审核的小组将在此显示。',
+  ],
+  'aboutProject/overviewPlatform': [
+    "This website is the project's digital phase: information, learning and support in one place.",
+    'Laman web ini ialah fasa digital projek: maklumat, pembelajaran dan sokongan di satu tempat.',
+    '本网站是项目的数字化阶段：信息、学习与支持，一站汇集。',
+  ],
+  'aboutProject/journeySteps/0/text': [
+    'Raising awareness and training carers and trainers through webinars, DCS–Family and DCS–TTT.',
+    'Meningkatkan kesedaran serta melatih penjaga dan jurulatih melalui webinar, DCS–Family dan DCS–TTT.',
+    '通过网络研讨会、DCS–Family 和 DCS–TTT 提高公众认识，培训照顾者和培训师。',
+  ],
+  'aboutProject/journeySteps/1/text': [
+    'One place to understand dementia, learn, and find support and the right people.',
+    'Satu tempat untuk memahami demensia, belajar, serta mencari sokongan dan orang yang tepat.',
+    '一站式了解失智症、学习知识，并找到支持和合适的人。',
+  ],
+  'aboutProject/advisorsRole': [
+    "Guiding the project so its dementia information stays accurate and locally relevant.",
+    'Membimbing projek supaya maklumat demensia kekal tepat dan relevan dengan setempat.',
+    '指导项目，确保失智症信息准确且贴近本地需要。',
+  ],
+  'aboutProject/supportedText': [
+    'Agencies and organisations that support the project.',
+    'Agensi dan organisasi yang menyokong projek ini.',
+    '支持本项目的机构与组织。',
+  ],
+  'aboutProject/ackIntro': [
+    'Thank you to everyone who has helped. Each entry shows who helped, how and when.',
+    'Terima kasih kepada semua yang telah membantu. Setiap entri menunjukkan siapa, bagaimana dan bila.',
+    '感谢所有提供帮助的人。每条记录都列明了贡献者、贡献方式和时间。',
+  ],
+  'findHelp/subtitle': [
+    'Worried about changes, caring after a diagnosis, or already know what you need? Start here.',
+    'Bimbang tentang perubahan, menjaga selepas diagnosis, atau sudah tahu apa yang diperlukan? Mulakan di sini.',
+    '担心出现变化、确诊后需要照顾，或已清楚需要什么帮助？从这里开始。',
+  ],
+  'findHelp/card1/text': [
+    'Noticed changes in memory, thinking or daily life? Find out what to do next.',
+    'Perasan perubahan dalam ingatan, pemikiran atau kehidupan harian? Ketahui langkah seterusnya.',
+    '发现记忆、思维或日常生活有变化？了解下一步该怎么做。',
+  ],
+  'findHelp/card2/text': [
+    'See what may need attention after a diagnosis and go straight to the right support.',
+    'Lihat perkara yang mungkin perlu diberi perhatian selepas diagnosis dan terus ke sokongan yang sesuai.',
+    '了解确诊后需要关注的事项，直接前往合适的支持。',
+  ],
+  'findHelp/planningText': [
+    'Planning early helps families think about future care and key decisions. More guidance will follow after professional review.',
+    'Merancang awal membantu keluarga memikirkan penjagaan masa depan dan keputusan penting. Panduan lanjut akan menyusul selepas semakan profesional.',
+    '尽早规划有助家庭思考未来的照护安排和重要决定。更多指南将在专业审核后提供。',
+  ],
+  'statistics/footerNote': [
+    'Figures come from official sources and will be updated when new data is released.',
+    'Angka diambil daripada sumber rasmi dan akan dikemas kini apabila data baharu dikeluarkan.',
+    '数据来自官方来源，并会在新数据发布后更新。',
+  ],
+  'statistics/districtsDesc': [
+    'In several Sarawak districts, older adults make up a large share of the population.',
+    'Di beberapa daerah di Sarawak, warga emas merupakan sebahagian besar penduduk.',
+    '在砂拉越的多个县，长者占人口的很大比例。',
+  ],
+  'assessmentHealthcare/subtitle': [
+    'How to prepare for an assessment, your public and private options, and where to go.',
+    'Cara bersedia untuk penilaian, pilihan awam dan swasta, serta ke mana hendak pergi.',
+    '如何准备评估、了解公立与私立选择，以及该去哪里就诊。',
+  ],
+  'assessmentHealthcare/pathwaysDesc': [
+    'Pathways can differ. Check referral and appointment needs with the provider.',
+    'Laluan boleh berbeza. Semak keperluan rujukan dan temujanji dengan penyedia.',
+    '就医途径可能不同。请向医疗机构确认转介和预约要求。',
+  ],
+  'assessmentHealthcare/directoryDesc': [
+    'Filter government and private providers. Call ahead to confirm services.',
+    'Tapis penyedia kerajaan dan swasta. Hubungi dahulu untuk mengesahkan perkhidmatan.',
+    '筛选公立和私立医疗机构。前往前请先致电确认服务。',
+  ],
+  'supportServicesPage/subtitle': [
+    'Find support services, day care and community providers by type and location.',
+    'Cari perkhidmatan sokongan, jagaan harian dan penyedia komuniti mengikut jenis dan lokasi.',
+    '按类型和地点查找支持服务、日间护理和社区服务机构。',
+  ],
+  'governmentFinancialPage/subtitle': [
+    'Official government programmes and financial help for older people and carers.',
+    'Program kerajaan rasmi dan bantuan kewangan untuk warga emas dan penjaga.',
+    '面向长者和照顾者的官方政府计划与经济援助。',
+  ],
+  'equipmentPracticalPage/subtitle': [
+    'Aids, memory tools and mobility equipment that support safety and independence.',
+    'Alat bantuan, alat ingatan dan peralatan mobiliti yang menyokong keselamatan dan kebebasan.',
+    '有助安全与自理的辅助用品、记忆工具和行动器材。',
+  ],
+  'resourceFinderPage/healthcareResultDesc': [
+    'Prepare for an appointment, compare public and private routes, and find providers.',
+    'Bersedia untuk temujanji, bandingkan laluan awam dan swasta, dan cari penyedia.',
+    '准备就诊、比较公立与私立途径，并查找医疗机构。',
+  ],
+  'projectServices/getUpdatedIntro': [
+    'Get email updates on webinars, training and project news.',
+    'Terima kemas kini e-mel tentang webinar, latihan dan berita projek.',
+    '通过电子邮件获取网络研讨会、培训和项目动态。',
+  ],
+};
+
+function setCopyAtPath(tree, path, value) {
+  const keys = path.split('/');
+  let node = tree;
+  for (const key of keys.slice(0, -1)) {
+    node = Array.isArray(node)
+      ? node.find((item) => item?.id === key) ?? node[Number(key)]
+      : node?.[key];
+    if (!node) return false;
+  }
+  const last = keys[keys.length - 1];
+  if (typeof node[last] !== 'string') return false;
+  node[last] = value;
+  return true;
+}
+
+for (const [path, values] of Object.entries(conciseCopy)) {
+  ['en', 'ms', 'zh'].forEach((language, index) => {
+    setCopyAtPath(translations[language], path, values[index]);
+  });
+}
