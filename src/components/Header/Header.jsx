@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import rotaryLogo from "../../assets/rotary-logo.jpeg";
 import SearchOverlay from "../Search/SearchOverlay";
@@ -364,6 +364,39 @@ function Header() {
   const [languageOpen, setLanguageOpen] = useState(false);
 
   const languageWrapperRef = useRef(null);
+  const headerRef = useRef(null);
+
+  /* One-row header that fits the menu whenever it can. If the links do not
+     fit beside the brand and the Get Updated / search / language group
+     (long Malay labels, smaller windows, browser zoom), it first tightens
+     the spacing, then shows only the logo, and only then switches to the
+     menu button. Runs before paint, so visitors never see a squashed bar. */
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    const inner = header?.querySelector(".main-header-inner");
+    const nav = header?.querySelector(".desktop-nav");
+    if (!header || !inner || !nav) return undefined;
+
+    const levels = ["is-tight", "is-tighter", "is-compact"];
+    const overflows = () =>
+      getComputedStyle(nav).display !== "none" && nav.scrollWidth > nav.clientWidth + 1;
+
+    const check = () => {
+      header.classList.remove(...levels);
+      for (const level of levels) {
+        if (!overflows()) return;
+        header.classList.add(level);
+      }
+      // With the menu button there is room for the site name again.
+      header.classList.remove("is-tighter");
+    };
+
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(inner);
+    document.fonts?.ready.then(check);
+    return () => observer.disconnect();
+  }, [language]);
   const mobileMenuButtonRef = useRef(null);
   useEffect(()=>{
     if(!mobileOpen)return;
@@ -400,80 +433,7 @@ function Header() {
   return (
     <>
       {/* Always shown, so the menu is there as soon as a page opens. */}
-      <header className="site-header">
-        {/* ===================================================
-            TOP BAR
-        =================================================== */}
-        <div className="top-bar">
-          <div className="header-container top-bar-inner">
-            <span>{t.header.topBar}</span>
-
-            <div className="top-actions">
-              <nav className="utility-nav" aria-label={translateLabel('Updates and trainer access', "updatesTrainerAccess")}>
-                <Link to="/get-updated" onClick={closeMobileMenu}>{t.footer.getUpdated}</Link>
-                <span aria-hidden="true">|</span>
-                <Link to="/trainer-portal" onClick={closeMobileMenu}>{t.footer.trainerPortal}</Link>
-              </nav>
-              {/* SEARCH */}
-              <button
-                type="button"
-                className="animated-search-button"
-                onClick={() => setSearchOpen(true)}
-                aria-label={t.header.search}
-              >
-                <span className="animated-search-icon" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="22"
-                    height="22"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <line x1="16.5" y1="16.5" x2="21" y2="21" />
-                  </svg>
-                </span>
-
-                <span className="animated-search-text">{t.header.search}</span>
-              </button>
-
-              {/* LANGUAGE */}
-              <div className="language-wrapper" ref={languageWrapperRef}>
-                <button
-                  type="button"
-                  onClick={() => setLanguageOpen(!languageOpen)}
-                  aria-expanded={languageOpen}
-                  aria-label={translateLabel('Select language', "selectLanguage")}
-                >
-                  <span className="language-label">{currentLanguageConfig.nativeLabel}</span>
-                  <span className="language-chevron" aria-hidden="true">▼</span>
-                </button>
-
-                {languageOpen && (
-                  <div className="language-menu">
-                    {languages.map((item) => (
-                      <button
-                        key={item.code}
-                        type="button"
-                        className={language === item.code ? "language-menu-active" : ""}
-                        onClick={() => {
-                          setLanguage(item.code);
-                          setLanguageOpen(false);
-                        }}
-                      >
-                        {item.nativeLabel} {language === item.code ? "✓" : ""}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <header className="site-header" ref={headerRef}>
         {/* ===================================================
             MAIN HEADER
         =================================================== */}
@@ -488,7 +448,6 @@ function Header() {
               />
               <div className="brand-text">
                 <strong>{t.header?.hubTitle || "Dementia Care Connect"}</strong>
-                <span>{t.header?.hubSubtitle || "Support • Learn • Connect"}</span>
               </div>
             </Link>
 
@@ -599,6 +558,78 @@ function Header() {
               ))}
             </nav>
 
+            {/* UPDATES, SEARCH AND LANGUAGE (right side) */}
+            <div className="top-actions">
+              <nav className="utility-nav" aria-label={translateLabel('Updates and trainer access', "updatesTrainerAccess")}>
+                <Link to="/get-updated" onClick={closeMobileMenu}>{t.footer.getUpdated}</Link>
+                {t.footer.trainerPortal && (
+                  <>
+                    <span aria-hidden="true">|</span>
+                    <Link to="/trainer-portal" onClick={closeMobileMenu}>{t.footer.trainerPortal}</Link>
+                  </>
+                )}
+              </nav>
+              {/* SEARCH */}
+              <button
+                type="button"
+                className="animated-search-button"
+                onClick={() => setSearchOpen(true)}
+                aria-label={t.header.search}
+              >
+                <span className="animated-search-icon" aria-hidden="true">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <circle cx="11" cy="11" r="7" />
+                    <line x1="16.5" y1="16.5" x2="21" y2="21" />
+                  </svg>
+                </span>
+
+                <span className="animated-search-text">{t.header.search}</span>
+              </button>
+
+              {/* LANGUAGE */}
+              <div className="language-wrapper" ref={languageWrapperRef}>
+                <button
+                  type="button"
+                  onClick={() => setLanguageOpen(!languageOpen)}
+                  aria-expanded={languageOpen}
+                  aria-label={translateLabel('Select language', "selectLanguage")}
+                >
+                  <span className="language-label">{currentLanguageConfig.nativeLabel}</span>
+                  <span className="language-code" aria-hidden="true">
+                    {{ en: "EN", ms: "BM", zh: "中文" }[language] || language.toUpperCase()}
+                  </span>
+                  <span className="language-chevron" aria-hidden="true">▼</span>
+                </button>
+
+                {languageOpen && (
+                  <div className="language-menu">
+                    {languages.map((item) => (
+                      <button
+                        key={item.code}
+                        type="button"
+                        className={language === item.code ? "language-menu-active" : ""}
+                        onClick={() => {
+                          setLanguage(item.code);
+                          setLanguageOpen(false);
+                        }}
+                      >
+                        {item.nativeLabel} {language === item.code ? "✓" : ""}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
             {/* MOBILE MENU BUTTON */}
             <button
               type="button"
@@ -645,6 +676,9 @@ function Header() {
                 </details>
               ))}
 
+              <Link to="/get-updated" className="mobile-nav-updates" onClick={closeMobileMenu}>
+                {t.footer.getUpdated}
+              </Link>
             </nav>
           )}
         </div>

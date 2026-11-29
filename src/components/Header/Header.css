@@ -38,27 +38,7 @@
    TOP BAR
 ============================================================ */
 
-.top-bar {
-  background: var(--color-neutral-50);
-
-  border-bottom: 1px solid var(--color-neutral-200);
-}
-
-.top-bar-inner {
-  min-height: 42px;
-
-  display: flex;
-
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 16px;
-
-  color: var(--color-neutral-600);
-
-  font-size: 16px;
-}
-
+/* Get Updated, search and language sit on the right of the one-row header. */
 .top-actions {
   display: flex;
 
@@ -67,6 +47,7 @@
   gap: 8px;
   min-width: 0;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .utility-nav {
@@ -82,7 +63,7 @@
 .utility-nav a {
   color: var(--color-purple-700);
   text-decoration: none;
-  padding: 10px 0;
+  padding: 4px 0;
 }
 
 .utility-nav a:hover {
@@ -102,8 +83,8 @@
 .top-actions .animated-search-button {
   position: relative;
 
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
 
   padding: 0;
 
@@ -133,8 +114,8 @@
 }
 
 .top-actions .animated-search-icon {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
 
   flex: 0 0 42px;
 
@@ -227,8 +208,7 @@
 
 .language-wrapper {
   position: relative;
-  flex: 0 0 186px;
-  width: 186px;
+  flex: 0 0 auto;
 }
 
 .language-wrapper > button {
@@ -239,8 +219,8 @@
   color: var(--color-purple-700);
 
   width: 100%;
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 34px;
+  padding: 4px 10px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -330,7 +310,8 @@
 }
 
 .main-header-inner {
-  min-height: 112px;
+  /* Slimmer bar (RCBC feedback): was 112px. */
+  min-height: 76px;
 
   display: flex;
 
@@ -359,8 +340,8 @@
 }
 
 .brand-logo {
-  width: 60px;
-  height: 60px;
+  width: 50px;
+  height: 50px;
 
   object-fit: contain;
 
@@ -384,7 +365,7 @@
 }
 
 .brand-text span {
-  margin-top: 5px;
+  margin-top: 2px;
 
   color: var(--color-neutral-600);
 
@@ -398,20 +379,18 @@
    DESKTOP NAVIGATION
 ============================================================ */
 
-/* Align the link group to the right, next to the fixed-width support
-   button, while leaving the brand anchored to the left. */
+/* The menu sits on the left, straight after the brand; Get Updated, search
+   and language take the right side. */
 .desktop-nav {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 
   display: flex;
   align-self: stretch;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
 
-  /* Visible breathing room on roomy desktop layouts. Keep the link group
-     right-aligned; the responsive rules below avoid overflowing in Malay. */
-  gap: 24px;
+  gap: 18px;
 }
 
 .nav-item {
@@ -430,10 +409,12 @@
   justify-content: center;
   gap: 5px;
 
-  color: var(--color-purple-700);
+  /* Soft plum-grey, so the menu sits quietly in the white bar and the deep
+     purple site name stands out (hover/open returns to the deep purple). */
+  color: #5c4f6e;
   text-decoration: none;
   font-size: clamp(14.5px, 0.90vw, 17px);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
 
@@ -698,6 +679,12 @@
   .desktop-nav { gap: clamp(2px, calc(12vw - 198px), 24px); }
 }
 
+/* Wide screens keep the site name on one line, which keeps the bar slim. */
+@media (min-width: 1660px) {
+  .brand { flex: 0 0 auto; }
+  .brand-text strong { white-space: nowrap; }
+}
+
 @media (min-width: 1591px) and (max-width: 1650px) {
   .desktop-nav { gap: clamp(0px, calc(8vw - 127px), 5px); }
 }
@@ -723,11 +710,70 @@
 
 /* Browser zoom reduces the effective CSS viewport width. Switch
    before the longest translated labels collide with the support button. */
-@media (max-width: 1360px) {
-  .main-header-inner {
-    min-height: 92px;
-  }
+/* Tablets and phones always use the menu button. Wider windows show the full
+   menu, tightened step by step by Header.jsx (is-tight, is-tighter) and only
+   switching to the menu button (is-compact) if it still does not fit. */
+.site-header.is-tight .main-header-inner {
+  gap: 12px;
+}
 
+.site-header.is-tight .desktop-nav {
+  gap: 0;
+}
+
+.site-header.is-tight .nav-link {
+  padding-inline: 6px;
+  font-size: 15px;
+}
+
+.site-header.is-tight .brand {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.site-header.is-tight .brand-logo {
+  width: 44px;
+  height: 44px;
+}
+
+.site-header.is-tight .brand-text strong {
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.site-header.is-tight .utility-nav {
+  font-size: 14px;
+}
+
+.site-header.is-tight .language-wrapper .language-label {
+  display: none;
+}
+
+.site-header.is-tight .language-wrapper .language-code {
+  display: inline;
+  font-weight: 700;
+}
+
+/* Next step: keep the logo, hide the site name, and slightly smaller links. */
+.site-header.is-tighter .nav-link {
+  padding-inline: 4px;
+  font-size: 14px;
+}
+
+.site-header.is-tighter .main-header-inner {
+  gap: 8px;
+}
+
+.site-header.is-tighter .brand-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
   .desktop-nav {
     display: none;
   }
@@ -737,14 +783,26 @@
     min-width: 0;
   }
 
-  .support-btn {
-    margin-left: auto;
-  }
-
   .mobile-menu-btn {
     display: flex;
   }
+}
 
+.site-header.is-compact .desktop-nav {
+  display: none;
+}
+
+.site-header.is-compact .brand {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.site-header.is-compact .mobile-menu-btn {
+  display: flex;
+}
+
+/* The phone menu panel only appears when the menu button is shown. */
+@media all {
   .mobile-nav {
     display: block;
     max-height: min(70dvh, calc(100dvh - 140px));
@@ -822,24 +880,26 @@
    MOBILE
 ============================================================ */
 
-/* The utility text is wider than the available space at tablet widths. */
-@media (max-width: 1100px) {
-  .top-bar-inner > span {
-    display: none;
-  }
-
-  .top-bar-inner {
-    justify-content: flex-end;
-  }
+/* Preserve utility/header spacing at narrower viewport widths. */
+.mobile-nav > .mobile-nav-updates {
+  display: none;
 }
 
-/* Preserve utility/header spacing at narrower viewport widths. */
-@media (max-width: 1000px) {
-  .language-wrapper {
-    flex: 0 0 170px;
-    width: 170px;
-  }
+/* Short language code, used on phones (see max-width: 700px) */
+.language-code {
+  display: none;
+}
 
+/* Malay menu labels are longer: tighten spacing so they fit on one row. */
+html:lang(ms) .desktop-nav {
+  gap: 6px;
+}
+
+html:lang(ms) .nav-link {
+  padding-inline: 7px;
+}
+
+@media (max-width: 1000px) {
   .top-actions .animated-search-button:hover,
   .top-actions .animated-search-button:focus-visible {
     width: 42px;
@@ -855,45 +915,17 @@
     width: calc(100% - 24px);
   }
 
-  .top-bar-inner {
-    min-height: 38px;
-
-    justify-content: flex-end;
-  }
-
-  .top-bar-inner > span {
-    display: none;
-  }
-
+  /* Phones: search and language stay in the bar; Get Updated moves into
+     the menu. */
   .top-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 176px;
-    grid-template-rows: 40px auto;
-    column-gap: 4px;
-    row-gap: 2px;
-    align-items: center;
-    width: 100%;
-    flex-shrink: 1;
+    gap: 4px;
   }
 
   .utility-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    margin: 0;
-    justify-content: center;
-    gap: 8px;
-    font-size: clamp(12px, 2.9vw, 14px);
-    flex-wrap: wrap;
-    white-space: normal;
+    display: none;
   }
 
-  .utility-nav a { padding: 5px 0; }
-
   .top-actions .animated-search-button {
-    grid-column: 1;
-    grid-row: 1;
-    justify-self: end;
     width: 40px;
     height: 40px;
   }
@@ -905,25 +937,23 @@
     flex-basis: 40px;
   }
 
-  .top-actions .animated-search-button:hover,
-  .top-actions .animated-search-button:focus-visible {
-    width: 112px;
-  }
-
-  .top-actions .animated-search-text {
-    font-size: 16px;
-  }
-
-  .language-wrapper {
-    grid-column: 2;
-    grid-row: 1;
-    flex: none;
-    width: 176px;
-  }
-
   .language-wrapper > button {
-    font-size: 16px;
-    padding: 7px 8px;
+    font-size: 15px;
+    padding: 6px 6px;
+  }
+
+  .language-wrapper .language-label {
+    display: none;
+  }
+
+  .language-wrapper .language-code {
+    display: inline;
+    font-weight: 700;
+  }
+
+  .mobile-nav > .mobile-nav-updates {
+    display: block;
+    border-top: 1px solid var(--color-neutral-100);
   }
 
   .main-header-inner {
@@ -970,16 +1000,6 @@
 ============================================================ */
 
 @media (max-width: 430px) {
-  /* Keep long translated utility links on separate lines, not off-screen. */
-  .utility-nav {
-    justify-content: center;
-    gap: 8px;
-  }
-
-  .utility-nav > span {
-    display: none;
-  }
-
   .brand-text span {
     display: none;
   }
