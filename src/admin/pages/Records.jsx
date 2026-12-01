@@ -547,12 +547,24 @@ export default function Records({ module = 'website' }) {
               r.status && <p><span className="tp-chip tp-chip-grey">{kind === "enquiries" ? enquiryStatus(r.status) : r.status}</span></p>
             )}
             <div className="tp-actions">
-              <button className="tp-btn tp-btn-ghost" disabled={busy}
-                onClick={() => { setErrors({}); setEditing({ id: r.id, values: toForm(config, r) }); }}>
-                {kind === "enquiries" ? "Record follow-up" : "Edit / correct"}
-              </button>
+              {kind !== "enquiries" && (
+                <button className="tp-btn tp-btn-ghost" disabled={busy}
+                  onClick={() => { setErrors({}); setEditing({ id: r.id, values: toForm(config, r) }); }}>
+                  Edit / correct
+                </button>
+              )}
               {kind === "enquiries" && replyingTo !== r.id && (
                 <button className="tp-btn" disabled={busy} onClick={() => setReplyingTo(r.id)}>Reply by email</button>
+              )}
+              {kind === "enquiries" && replyingTo !== r.id && r.status !== "closed" && (
+                <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => {
+                  const reason = window.prompt("Close this enquiry without sending an email? Optional reason (for example: Spam, Answered by phone):", "");
+                  if (reason === null) return;
+                  setBusy(true);
+                  try { await api("/api/admin/enquiry-close", { id: r.id, reason }); setNotice("Enquiry closed without a reply and marked Responded."); await load(); }
+                  catch (e) { setNotice(e.message); }
+                  finally { setBusy(false); }
+                }}>Close without reply</button>
               )}
               {kind === "dcs_certificates" && (r.status === "valid"
                 ? <button className="tp-btn tp-btn-ghost" disabled={busy} title="Copy this certificate into the DCS Training & Certification Registry"

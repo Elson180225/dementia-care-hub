@@ -55,3 +55,17 @@ test('empty, too long, unknown or unconfigured replies are refused before emaili
   await assert.rejects(sendEnquiryReply({ user: admin, id: enquiry.id, message: 'Hi', env: {}, request, run }), e => e.status === 503);
   await assert.rejects(sendEnquiryReply({ user: admin, id: '00000000-0000-0000-0000-000000000000', message: 'Hi', env, request, run }), e => e.status === 404);
 });
+
+test('closing without reply marks Responded, logs the reason and sends nothing', async () => {
+  const { closeEnquiryWithoutReply } = await import('../server/enquiry-reply.js');
+  const queries = [];
+  const run = async fn => fn({ async query(sql, values) { queries.push([sql, values]); return { rows: sql.startsWith('SELECT') ? [{ id: enquiry.id, status: 'new' }] : [] }; } });
+  await closeEnquiryWithoutReply({ user: admin, id: enquiry.id, reason: '  Spam  ', run });
+  assert.ok(queries.some(([sql, v]) => sql.startsWith("UPDATE enquiries SET status='closed'") && v[1] === 'Spam'));
+  assert.ok(queries.some(([sql, v]) => sql.includes('INSERT INTO audit_log') && v[3] === 'closed without reply'));
+  queries.length = 0;
+  await closeEnquiryWithoutReply({ user: admin, id: enquiry.id, reason: '', run });
+  assert.ok(queries.some(([, v]) => v?.[1] === 'Closed without reply.'));
+  const closed = async fn => fn({ async query() { return { rows: [{ id: enquiry.id, status: 'closed' }] }; } });
+  await assert.rejects(closeEnquiryWithoutReply({ user: admin, id: enquiry.id, run: closed }), e => e.status === 409);
+});
