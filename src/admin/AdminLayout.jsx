@@ -16,36 +16,28 @@ export default function AdminLayout() {
 
   const waiting = buildQueue(state).length;
 
-  // Grouped as RCBC's Admin Portal Draft 02 (section 24, Final Working Structure).
+  // Four plain groups (fewer headings than RCBC Draft 02's eight, same pages).
   const groups = [
-    { label: "Overview & approvals", links: [
+    { label: "Start here", links: [
       { to: "/admin", label: "Overview", end: true, icon: "overview" },
       { to: "/admin/review", label: "Approvals", icon: "approvals", count: waiting },
     ] },
-    { label: "Content & resources", links: [
+    { label: "Website content", links: [
       { to: "/admin/records", label: "Content & Resources", icon: "content" },
-      { to: "/admin/translations", label: "Language & Translations", icon: "content" },
+      { to: "/admin/translations", label: "Language & Translations", icon: "language" },
+      { to: "/admin/directory", label: "Directory Management", icon: "directory" },
     ] },
-    { label: "Directory", links: [
-      { to: "/admin/directory", label: "Directory Management", icon: "content" },
-    ] },
-    { label: "Education & events", links: [
+    { label: "Education & training", links: [
       { to: "/admin/learn-events", label: "Education & Events", icon: "events" },
-      { to: "/admin/dcs-registry", label: "DCS Training & Certification Registry", icon: "content" },
       { to: "/admin/participants", label: "Registrations & Participants", icon: "participants" },
       { to: "/admin/conducted", label: "Completed Activities", icon: "completed" },
+      { to: "/admin/dcs-registry", label: "DCS Training & Certification Registry", icon: "certificate" },
+      { to: "/admin/trainers", label: "Trainer Management", icon: "profile" },
+      { to: "/admin/contribution", label: "Trainer Hours & Reports", icon: "reports" },
     ] },
-    { label: "Training & trainers", links: [
-      { to: "/admin/trainers", label: "Trainer Management", icon: "users" },
-    ] },
-    { label: "Community & communication", links: [
-      { to: "/admin/volunteers", label: "Volunteer Resource Pool", icon: "users" },
-      { to: "/admin/enquiries-subscribers", label: "Enquiries & Subscribers", icon: "content" },
-    ] },
-    { label: "Reports & records", links: [
-      { to: "/admin/contribution", label: "Trainer Hours & Reports", icon: "hours" },
-    ] },
-    { label: "Administration & security", links: [
+    { label: "People & settings", links: [
+      { to: "/admin/volunteers", label: "Volunteer Resource Pool", icon: "volunteers" },
+      { to: "/admin/enquiries-subscribers", label: "Enquiries & Subscribers", icon: "mail" },
       { to: "/admin/users", label: "Users & Access", icon: "users" },
     ] },
   ];
