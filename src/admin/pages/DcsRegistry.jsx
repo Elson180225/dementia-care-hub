@@ -95,7 +95,9 @@ export default function DcsRegistry() {
  async function run(fn) {setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}}
  function refresh(message){setNotice(message);setRevision(v=>v+1);}
  function edit(r){setShowEditor(true);setShowCertificate(Boolean(r.certificate_ref||r.issued_at||r.issuer));setId(r.id);setVersion(r.updated_at);setForm(Object.fromEntries(columns.map(k=>[k,r[k]==null?'':String(r[k]).slice(0,k.endsWith('_date')||k==='issued_at'?10:undefined)])));setReview(null);selectTab('add');}
- function openReview(r){setShowEditor(false);setReview({...r,consent_note:r.consent_note||''});selectTab('review');}
+ // Switch tab first: switching to the queue clears any open review, so the
+ // review must be opened after it (otherwise the Review button does nothing).
+ function openReview(r){setShowEditor(false);selectTab('review');setReview({...r,consent_note:r.consent_note||''});}
  const renderField=(key)=>{
   const update=e=>setForm({...form,[key]:e.target.value});
   const programmeCodes=dcsProgrammes.map(p=>p.code);
