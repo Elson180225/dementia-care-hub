@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api, useTrainer } from "../../trainer-portal/TrainerContext";
 import UploadField from "../../trainer-portal/UploadField";
@@ -241,6 +241,28 @@ export default function Records({ module = 'website' }) {
   const [historyError, setHistoryError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Browser Back should step back inside this page (close the form, then the
+  // previous "Show" type) before leaving it, so these steps are kept in history.
+  const formParam = new URLSearchParams(search).get('form');
+  const formPushed = useRef(false);
+  useEffect(() => {
+    const wanted = kinds.includes(requestedKind) ? requestedKind : kinds[0];
+    if (wanted === kind) return;
+    setKind(wanted); setRows([]); setLoading(true); setFilters({}); setNotice(""); setEditing(null);
+  }, [requestedKind]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (editing && !formParam) {
+      formPushed.current = true;
+      navigate({ search: `?kind=${kind}&form=1` });
+    } else if (!editing && formParam) {
+      if (formPushed.current) { formPushed.current = false; navigate(-1); }
+      else navigate({ search: `?kind=${kind}` }, { replace: true });
+    }
+  }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!formParam && editing && formPushed.current) { formPushed.current = false; setEditing(null); }
+  }, [formParam]); // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (kind !== 'directory_services') return;
     let active = true;
@@ -414,7 +436,7 @@ export default function Records({ module = 'website' }) {
       {module === 'directory' && <p>Manage shared contact details in Organisations. Link each service listing to its organisation to publish it in the relevant public directory views.</p>}
       <div className="tp-toolbar">
         <Field id="kind" label="Show" example="Choose which kind of item to list and edit.">
-          <select id="kind" value={kind} onChange={(e) => { setKind(e.target.value); setRows([]); setLoading(true); setFilters({}); setNotice(""); }}>
+          <select id="kind" value={kind} onChange={(e) => navigate({ search: `?kind=${e.target.value}` })}>
             {kinds.map((k) => <option key={k} value={k}>{recordTypes[k].label}</option>)}
           </select>
         </Field>
