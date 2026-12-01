@@ -64,7 +64,7 @@ function UnderstandDementia() {
     return () => window.cancelAnimationFrame(frame);
   }, [hash]);
 
-  const { t: translationsData, language, translateLabel } = useLanguage();
+  const { t: translationsData, language, translateLabel, translateContent } = useLanguage();
   const rawT = translationsData.understandDementia || {};
   const t = {
     ...understandingDementiaContent,
@@ -84,7 +84,26 @@ function UnderstandDementia() {
   for (const [q, a] of (extraFaqs[language] || extraFaqs.en)) {
     if (!faqItems.some((faq) => faq.q === q)) faqItems.push({ q, a });
   }
-  const visibleFaqs = faqItems.slice(0, 10);
+  // FAQs added in Admin → Content & Resources → FAQs (Published and reviewed as
+  // current) are listed after the built-in questions, with approved translations.
+  const [rawAdminFaqs, setRawAdminFaqs] = useState([]);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/public/faqs")
+      .then((response) => response.ok ? response.json() : [])
+      .then((rows) => { if (active && Array.isArray(rows)) setRawAdminFaqs(rows.filter((row) => row.review_status === "current" && row.question && row.answer)); })
+      .catch(() => { if (active) setRawAdminFaqs([]); });
+    return () => { active = false; };
+  }, []);
+  const adminFaqs = translateContent(rawAdminFaqs, "records/faqs");
+  const builtInFaqs = faqItems.slice(0, 10);
+  const builtInQuestions = new Set(builtInFaqs.map((faq) => String(faq.q).trim().toLowerCase()));
+  const visibleFaqs = [
+    ...builtInFaqs,
+    ...adminFaqs
+      .filter((row) => !builtInQuestions.has(String(row.question).trim().toLowerCase()))
+      .map((row) => ({ q: row.question, a: row.answer })),
+  ];
   const reviewCopy = t.reviewCopy;
   const LIVING_SECTIONS = t.livingSections;
   const [publishedLivingCopy, setPublishedLivingCopy] = useState({});

@@ -288,3 +288,6 @@ fieldset.tp-field legend { font-weight: 700; padding: 0 6px; }
   .rec-grid .tp-field { grid-template-columns: minmax(0, 1fr); }
   .rec-grid .tp-field > * { grid-column: 1 !important; }
 }
+/* "Where it appears" note under the Show selector */
+.rec-where { margin: 4px 0 18px; padding: 12px 16px; border-left: 3px solid var(--color-purple-500); border-radius: 8px; background: #fff; color: #4f4558; font-size: .95rem; line-height: 1.55; max-width: 900px; }
+.rec-where a { color: var(--color-purple-700); font-weight: 600; white-space: nowrap; }
