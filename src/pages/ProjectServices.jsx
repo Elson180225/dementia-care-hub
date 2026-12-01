@@ -93,7 +93,8 @@ export default function ProjectServices({ certificate = false }) {
                 <>
                   <div className="tp-field">
                     <label htmlFor="updates-name">{ps.nameOnCertificate || 'Name on certificate'} <span className="required-marker" aria-hidden="true">*</span></label>
-                    <input id="updates-name" name="name" required autoComplete="name" maxLength={150} />
+                    <input id="updates-name" name="name" required autoComplete="name" maxLength={150} aria-describedby="verify-name-hint" />
+                    <small id="verify-name-hint" className="field-hint"><Copy id="dcsRegistryVerifyNameHint" /></small>
                   </div>
                   <div className="tp-field">
                     <label htmlFor="updates-certificateRef">{ps.certificateRef || 'Certificate reference'} <span className="required-marker" aria-hidden="true">*</span></label>

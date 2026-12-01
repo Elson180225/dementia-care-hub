@@ -8,6 +8,8 @@ export const dcsPublicCopy={
  dcsRegistryProgrammeFilter:'Exact programme',
  dcsRegistryLocationFilter:'Exact training location',
  dcsRegistryYearFilter:'Attendance year',
+ dcsRegistryNameHint:'Full name gives the best result (include bin/binti). Part of a name also works.',
+ dcsRegistryVerifyNameHint:'Type the full name exactly as printed on the certificate, including bin/binti.',
  dcsRegistrySearch:'Search registry',
  dcsRegistrySearching:'Searching…',
  dcsRegistrySearchError:'Search is unavailable. Check your filters and try again.',

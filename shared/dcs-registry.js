@@ -33,6 +33,16 @@ export function reviewChoices(data) {
  if(data.approved_public_display&&(!data.verified||!data.public_consent)) throw new Error('Public display approval requires verification and public consent');
  return {verified:data.verified,public_consent:data.public_consent,approved_public_display:data.approved_public_display,consent_note:note};
 }
+// Bulk approval from the Public approval queue: the admin confirms that every
+// selected record was checked and consented, and gives one consent note.
+export function bulkReviewChoices(data) {
+  const ids=Array.isArray(data.ids)?[...new Set(data.ids.map(String))]:[];
+  if(!ids.length||ids.length>100) throw new Error('Choose between 1 and 100 records to approve.');
+  if(ids.some(id=>!uuidPattern.test(id))) throw new Error('Invalid record');
+  if(data.confirmed!==true) throw new Error('Confirm that every selected record was checked and consented before approving.');
+  const choices=reviewChoices({verified:true,public_consent:true,approved_public_display:true,consent_note:data.consent_note});
+  return {ids,choices};
+}
 export function parseRegistryCsv(text) {
  if(typeof text!=='string'||text.length>1000000) throw new Error('CSV exceeds 1 MB');
  const {headers,rows}=parseParticipantCsv(text);

@@ -1,7 +1,7 @@
 import {pool,transaction} from './db.js';
 import {body,currentUser,fail} from './auth.js';
 import {isAllowedOrigin} from './origin.js';
-import {normalizeRecord,previewRecords,publicRecord,registryCsv,searchOptions,assertCurrentRecord,reviewChoices} from '../shared/dcs-registry.js';
+import {bulkReviewChoices,normalizeRecord,previewRecords,publicRecord,registryCsv,searchOptions,assertCurrentRecord,reviewChoices} from '../shared/dcs-registry.js';
 const select=`SELECT r.*,to_char(r.updated_at,'YYYY-MM-DD HH24:MI:SS.USOF') AS updated_at,to_char(r.attendance_date,'YYYY-MM-DD') AS attendance_date,to_char(r.completion_date,'YYYY-MM-DD') AS completion_date,to_char(r.issued_at,'YYYY-MM-DD') AS issued_at,p.participant_key,p.name,p.email FROM dcs_registry_records r JOIN dcs_registry_participants p ON p.id=r.participant_id`;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function all(db) {return (await db.query(select+' ORDER BY p.name,r.programme,r.intake,r.id')).rows;}
@@ -59,6 +59,15 @@ export async function dcsRegistryHandler(req,res,url,send) {
     if(preview.some(r=>r.error)) fail(preview.filter(r=>r.error).map(r=>`Row ${r.row}: ${r.error}`).join('; '),409);
     for(const r of preview) await insert(db,r.record,legacy);
     return {added:preview.length};
+   }
+   if(data.action==='bulk-review') {
+    const {ids,choices}=bulkReviewChoices(data);
+    const expected=data.expected&&typeof data.expected==='object'?data.expected:{};
+    const rows=(await db.query(select+' WHERE r.id=ANY($1::uuid[])',[ids])).rows;
+    if(rows.length!==ids.length) fail('Some selected records no longer exist. Refresh and try again.',409);
+    for(const old of rows) assertCurrentRecord(expected[old.id],old.updated_at);
+    await db.query('UPDATE dcs_registry_records SET verified=true,public_consent=true,approved_public_display=true,consent_note=$2,reviewed_by=$3,reviewed_at=now(),updated_at=clock_timestamp() WHERE id=ANY($1::uuid[])',[ids,choices.consent_note,user.id]);
+    return {approved:ids.length};
    }
    if(!uuid.test(data.id||'')) fail('Invalid record');
    const old=(await db.query(select+' WHERE r.id=$1',[data.id])).rows[0];
