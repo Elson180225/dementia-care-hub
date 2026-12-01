@@ -26,7 +26,7 @@ try {
    }
   }
   await db.query('SELECT seed_historical_webinars()');
-  for(const name of ['035_historical_demo_approval.sql','036_learning_resources_public_repair.sql','037_poster_aligned_webinar_times.sql','038_poster_facilitators_only.sql']){
+  for(const name of ['035_historical_demo_approval.sql','036_learning_resources_public_repair.sql','037_poster_aligned_webinar_times.sql','038_poster_facilitators_only.sql','041_dcs_registry_evidence_files.sql']){
    if(!(await db.query('SELECT 1 FROM schema_migrations WHERE name=$1',[name])).rowCount){
     await db.query(await readFile(new URL('../database/'+name,import.meta.url),'utf8'));
     await db.query('INSERT INTO schema_migrations(name) VALUES($1)',[name]);

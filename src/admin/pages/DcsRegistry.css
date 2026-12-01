@@ -44,3 +44,7 @@
 .dcs-row-error { color: #a21f2a; font-weight: 600; }
 .dcs-admin .dcs-row-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
 .dcs-admin .dcs-row-actions button { margin: 0; padding: .45rem .8rem; font-size: .9rem; }
+/* Private evidence files and references */
+.dcs-evidence-upload { margin-top: 1rem; }
+.dcs-private-refs ul { margin: .4rem 0 0; padding-left: 1.2rem; line-height: 1.7; }
+.dcs-private-refs a { color: var(--color-purple-700, #45206d); font-weight: 600; overflow-wrap: anywhere; }

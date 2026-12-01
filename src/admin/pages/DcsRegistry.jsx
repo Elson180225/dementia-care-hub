@@ -4,9 +4,10 @@ import {api,useTrainer} from '../../trainer-portal/TrainerContext';
 import {columns,parseRegistryCsv,registryCsv,fieldLabels,requiredFields} from '../../../shared/dcs-registry.js';
 import {workbookCsv} from '../../../shared/workbook-import.js';
 import {dcsProgrammes} from '../../../shared/programme-intakes.js';
+import UploadField from '../../trainer-portal/UploadField';
 import './DcsRegistry.css';
 const endpoint='/api/admin/dcs-registry';
-const blank=()=>Object.fromEntries(columns.map(k=>[k,k==='status'?'attended':'']));
+const blank=()=>({...Object.fromEntries(columns.map(k=>[k,k==='status'?'attended':''])),evidence_files:[]});
 const editorGroups={
  identity:['participant_key','name','email'],
  programme:['programme','intake','status','completion_date','activity_id'],
@@ -22,8 +23,8 @@ const fieldHints={
  training_location:'The town or city, e.g. Kuching. Public search matches this exactly.',
  organiser:'Who ran the training, e.g. RCBC or ADFM.',
  source_reference:'Where this record comes from, e.g. Batch 3 attendance register. Private.',
- assessment_reference:'Optional, private.',
- evidence_reference:'Optional, private.',
+ assessment_reference:'Optional, private. You can paste a link, e.g. a Google Drive folder.',
+ evidence_reference:'Optional, private. A short note or a link. Attach photos or PDFs below.',
  certificate_ref:'Exactly as printed on the certificate.',
 };
 // What each spreadsheet column means, shown on the Import tab.
@@ -47,6 +48,11 @@ const importGuide=[
  ['issuer','If certificate','RCBC',''],
 ];
 const statusLabel=s=>({attended:'Attended',completed:'Completed'})[s]||s;
+// Show text with any web links turned into clickable links (opened in a new tab).
+function LinkText({text}) {
+ if(!text)return 'None';
+ return String(text).split(/(https?:\/\/[^\s]+)/g).map((part,i)=>/^https?:\/\//.test(part)?<a key={i} href={part} target="_blank" rel="noopener noreferrer">{part}</a>:part);
+}
 function download(csv,name) {const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function reviewSummary(r) {
  if(r.verified&&r.public_consent&&r.approved_public_display)return <span className="dcs-badge is-live">On website</span>;
@@ -63,7 +69,7 @@ export default function DcsRegistry() {
  const {state}=useTrainer();
  const [showEditor,setShowEditor]=useState(tab==='add');
  const [showCertificate,setShowCertificate]=useState(false);
- const [fileKey,setFileKey]=useState(0),[fileName,setFileName]=useState('');
+ const [fileKey,setFileKey]=useState(0),[fileName,setFileName]=useState(''),[uploading,setUploading]=useState(false);
  const editorHeading=useRef(null),reviewHeading=useRef(null),feedback=useRef(null);
  const [programmeOptions,setProgrammeOptions]=useState([]);
  useEffect(()=>{
@@ -95,7 +101,7 @@ export default function DcsRegistry() {
  useEffect(()=>{let active=true;setError('');api(endpoint+'?'+listQuery).then(v=>{if(active)setData(v);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[filters,page,revision,tab]);
  async function run(fn) {setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}}
  function refresh(message){setNotice(message);setRevision(v=>v+1);}
- function edit(r){setShowEditor(true);setShowCertificate(Boolean(r.certificate_ref||r.issued_at||r.issuer));setId(r.id);setVersion(r.updated_at);setForm(Object.fromEntries(columns.map(k=>[k,r[k]==null?'':String(r[k]).slice(0,k.endsWith('_date')||k==='issued_at'?10:undefined)])));setReview(null);selectTab('add');}
+ function edit(r){setShowEditor(true);setShowCertificate(Boolean(r.certificate_ref||r.issued_at||r.issuer));setId(r.id);setVersion(r.updated_at);setForm({...Object.fromEntries(columns.map(k=>[k,r[k]==null?'':String(r[k]).slice(0,k.endsWith('_date')||k==='issued_at'?10:undefined)])),evidence_files:Array.isArray(r.evidence_files)?r.evidence_files:[]});setReview(null);selectTab('add');}
  // Switch tab first: switching to the queue clears any open review, so the
  // review must be opened after it (otherwise the Review button does nothing).
  function openReview(r){setShowEditor(false);selectTab('review');setReview({...r,consent_note:r.consent_note||''});}
@@ -133,7 +139,7 @@ export default function DcsRegistry() {
   <label className="dcs-bulk-confirm"><input type="checkbox" checked={bulkConfirmed} onChange={e=>setBulkConfirmed(e.target.checked)}/> I confirm every selected record is checked against RCBC attendance / certificate evidence, and each person consented to appear on the public register.</label>
   <button type="button" className="dcs-primary" disabled={busy||!chosen.length||!bulkNote.trim()||!bulkConfirmed} onClick={approveSelected}>Approve {chosen.length||''} selected for public display</button>
  </div>;
- const registryTable=<><p role="status" className="dcs-count">{data.total} {data.total===1?'record':'records'}{tab==='review'?' waiting for approval':' found'}</p><div className="dcs-table"><table><thead><tr>{tab==='review'&&<th><input type="checkbox" aria-label="Select all records on this page" checked={allChosen} onChange={()=>setSelected(allChosen?[]:pageIds)}/></th>}<th>Participant</th><th>Programme / intake</th><th>Training / certificate</th><th>Review status</th><th>Actions</th></tr></thead><tbody>{data.rows.map(r=><tr key={r.id}>{tab==='review'&&<td><input type="checkbox" aria-label={'Select '+r.name+' '+r.programme} checked={chosen.includes(r.id)} onChange={()=>toggleRow(r.id)}/></td>}<td><strong>{r.name}</strong><small className="dcs-muted">{r.participant_key}{r.email&&<><br/>{r.email}</>}</small></td><td>{r.programme} · {r.intake}<small className="dcs-muted">{r.training_location} · {r.attendance_date}</small></td><td>{statusLabel(r.status)}<small className="dcs-muted">{r.certificate_ref?'Certificate '+r.certificate_ref:'No certificate yet'}</small></td><td>{reviewSummary(r)}</td><td className="dcs-row-actions"><button type="button" disabled={busy} onClick={()=>edit(r)}>Edit</button><button type="button" disabled={busy} className={tab==='review'?'dcs-primary':'dcs-secondary'} onClick={()=>openReview(r)}>Review</button><button type="button" disabled={busy} onClick={()=>startRecord(r)} title="Add another programme for this person">+ Programme</button></td></tr>)}</tbody></table></div>{!data.rows.length&&<p>{tab==='review'?'No records waiting for approval.':'No records found.'}</p>}<nav aria-label="Registry pages"><button type="button" disabled={busy||page===1} onClick={()=>setPage(page-1)}>Previous</button> Page {page} <button type="button" disabled={busy||page*20>=data.total} onClick={()=>setPage(page+1)}>Next</button></nav></>;
+ const registryTable=<><p role="status" className="dcs-count">{data.total} {data.total===1?'record':'records'}{tab==='review'?' waiting for approval':' found'}</p><div className="dcs-table"><table><thead><tr>{tab==='review'&&<th><input type="checkbox" aria-label="Select all records on this page" checked={allChosen} onChange={()=>setSelected(allChosen?[]:pageIds)}/></th>}<th>Participant</th><th>Programme / intake</th><th>Training / certificate</th><th>Review status</th><th>Actions</th></tr></thead><tbody>{data.rows.map(r=><tr key={r.id}>{tab==='review'&&<td><input type="checkbox" aria-label={'Select '+r.name+' '+r.programme} checked={chosen.includes(r.id)} onChange={()=>toggleRow(r.id)}/></td>}<td><strong>{r.name}</strong><small className="dcs-muted">{r.participant_key}{r.email&&<><br/>{r.email}</>}</small></td><td>{r.programme} · {r.intake}<small className="dcs-muted">{r.training_location} · {r.attendance_date}</small></td><td>{statusLabel(r.status)}<small className="dcs-muted">{r.certificate_ref?'Certificate '+r.certificate_ref:'No certificate yet'}{Array.isArray(r.evidence_files)&&r.evidence_files.length>0&&<><br/>📎 {r.evidence_files.length} evidence {r.evidence_files.length===1?'file':'files'}</>}</small></td><td>{reviewSummary(r)}</td><td className="dcs-row-actions"><button type="button" disabled={busy} onClick={()=>edit(r)}>Edit</button><button type="button" disabled={busy} className={tab==='review'?'dcs-primary':'dcs-secondary'} onClick={()=>openReview(r)}>Review</button><button type="button" disabled={busy} onClick={()=>startRecord(r)} title="Add another programme for this person">+ Programme</button></td></tr>)}</tbody></table></div>{!data.rows.length&&<p>{tab==='review'?'No records waiting for approval.':'No records found.'}</p>}<nav aria-label="Registry pages"><button type="button" disabled={busy||page===1} onClick={()=>setPage(page-1)}>Previous</button> Page {page} <button type="button" disabled={busy||page*20>=data.total} onClick={()=>setPage(page+1)}>Next</button></nav></>;
  return <section className="dcs-admin"><h1>DCS Training & Certification Registry</h1>
  <ol className="dcs-howto" aria-label="How the registry works">
   <li><strong>Add people</strong><span>Import a spreadsheet, or add one person at a time. New records are hidden.</span></li>
@@ -159,9 +165,9 @@ export default function DcsRegistry() {
    <datalist id="registry-programmes">{[...new Set(programmeOptions)].map(code=><option key={code} value={code}/>)}</datalist>
    <fieldset className="dcs-subfieldset"><legend>1. Participant</legend><div className="dcs-fields">{editorGroups.identity.map(renderField)}</div></fieldset>
    <fieldset className="dcs-subfieldset"><legend>2. Programme & status</legend><div className="dcs-fields">{editorGroups.programme.filter(key=>key!=='completion_date'||(form.status==='completed'||form.completion_date)).map(renderField)}</div></fieldset>
-   <fieldset className="dcs-subfieldset"><legend>3. Training evidence (admin only)</legend><div className="dcs-fields">{editorGroups.training.map(renderField)}</div></fieldset>
+   <fieldset className="dcs-subfieldset"><legend>3. Training evidence (admin only)</legend><div className="dcs-fields">{editorGroups.training.map(renderField)}</div><div className="dcs-evidence-upload"><UploadField label="Evidence files (private)" kind="document" multiple value={form.evidence_files||[]} onChange={files=>setForm({...form,evidence_files:files.slice(0,5)})} onBusyChange={setUploading} disabled={busy||(form.evidence_files||[]).length>=5} help="Attendance sheet, assessment form or a photo of the certificate. Images or PDF, up to 5 files. Only admins can open them; they never appear on the website."/>{(form.evidence_files||[]).length>=5&&<small className="dcs-field-hint">Maximum of 5 files reached. Remove one to add another.</small>}</div></fieldset>
    {showCertificate&&<fieldset className="dcs-subfieldset"><legend>4. Certificate (if completed)</legend><div className="dcs-fields">{editorGroups.certificate.map(renderField)}</div></fieldset>}
-   <div className="tp-actions">{form.status==='completed'&&!showCertificate&&<button type="button" onClick={()=>setShowCertificate(true)}>Add certificate details</button>}<button type="submit">Save record</button><button type="button" onClick={()=>{setShowEditor(false);selectTab('records');}}>Cancel</button></div>
+   <div className="tp-actions">{form.status==='completed'&&!showCertificate&&<button type="button" onClick={()=>setShowCertificate(true)}>Add certificate details</button>}<button type="submit" disabled={uploading}>{uploading?'Uploading…':'Save record'}</button><button type="button" onClick={()=>{setShowEditor(false);selectTab('records');}}>Cancel</button></div>
   </fieldset>
  </form>:<div className="dcs-panel"><p className="dcs-help">Add a new participant record or search under Find records and choose Edit.</p><button type="button" disabled={busy} onClick={()=>startRecord()}>Start new programme record</button></div>)}
 
@@ -173,7 +179,7 @@ export default function DcsRegistry() {
     <li><label><input type="checkbox" checked={review.approved_public_display} onChange={e=>setReview({...review,approved_public_display:e.target.checked})}/> Approve website display of name, programme, location, date and certificate number</label></li>
    </ol>
    <p><strong>Public preview:</strong> {review.name} · {review.programme} · {review.training_location} · {review.attendance_date} · {review.certificate_ref||'No certificate issued yet'}</p>
-   <p className="dcs-help">Private references — organiser {review.organiser}; source {review.source_reference}; assessment {review.assessment_reference||'None'}; evidence {review.evidence_reference||'None'}.</p>
+   <div className="dcs-help dcs-private-refs"><strong>Private references (admin only)</strong><ul><li>Organiser: {review.organiser}</li><li>Source: <LinkText text={review.source_reference}/></li><li>Assessment: <LinkText text={review.assessment_reference}/></li><li>Evidence: <LinkText text={review.evidence_reference}/></li><li>Evidence files: {Array.isArray(review.evidence_files)&&review.evidence_files.length?review.evidence_files.map((f,i)=><span key={f}>{i>0&&', '}<a href={f} target="_blank" rel="noopener noreferrer">File {i+1}</a></span>):'None'}</li></ul></div>
    <label>Consent evidence note<textarea maxLength={2000} required={review.public_consent} value={review.consent_note} onChange={e=>setReview({...review,consent_note:e.target.value})}/></label>
    <div className="tp-actions"><button type="submit">Save review</button><button type="button" onClick={()=>setReview(null)}>Cancel</button></div>
   </fieldset>
