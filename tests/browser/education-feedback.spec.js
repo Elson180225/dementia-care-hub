@@ -91,7 +91,7 @@ test('admin registry reveals completion and certificate fields as needed on mobi
 test('trainer review shows correction notes only on request', async ({page}) => {
  const date = new Date().getFullYear() + '-10-27T16:05';
  const activity = {id,title:'Family training',date,completion:{status:'verified',actualStart:date,eventHours:6,participants:12},trainers:[
-  {trainerId:'one',name:'Trainer One',role:'Trainer',hours:4,contributionStatus:'verified'},
+  {trainerId:'one',name:'Trainer One',role:'Trainer',hours:4,contributionStatus:'confirmed'},
  ]};
  await page.route('**/api/portal', route=>route.fulfill({json:{
   adminSession:admin,profile:{name:'Administrator'},activities:[activity],profiles:[],accessRequests:[],history:[],
