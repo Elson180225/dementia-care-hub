@@ -17,3 +17,4 @@
 .dcs-row-actions button.dcs-primary { background: var(--color-purple-700,#59308d); }
 .dcs-row-actions button.dcs-secondary { background: #fff; color: var(--color-purple-700,#59308d); border: 1px solid #cdb6e4; }
 .dcs-review-panel { margin-top: 1rem; border: 2px solid #cdb6e4; border-radius: 16px; padding: 0 1rem 1rem; background: #fdfbff; }
+.dcs-field-hint{display:block;margin-top:.35rem;font-size:.85rem;color:#6f6779}
