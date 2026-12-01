@@ -1,3 +1,4 @@
+import { activityHasEnded } from '../../shared/event-registration';
 import Trans from "../i18n/Trans";
 import { WhatsAppShare, LastReviewed } from '../components/PublicFeatures';
 import { eventPath, eventSchema } from '../../shared/public-features';
@@ -97,7 +98,8 @@ function usePublicActivities() {
           setLoaded(true);
           setRows(data.map(a => {
             const isCancelled = Boolean(a.cancelled_at);
-            const isCompleted = ['completed', 'verified', 'archived'].includes(a.status);
+            // Recorded as completed in the portal, or simply past its date.
+            const isCompleted = ['completed', 'verified', 'archived'].includes(a.status) || (!isCancelled && !a.postponed_at && activityHasEnded(a));
             const dl = a.registration_deadline ? new Date(a.registration_deadline) : null;
             const isClosed = !isCancelled && !isCompleted && dl && !Number.isNaN(dl.getTime()) && (new Date() > dl);
             const trainerList = a.trainers || [];
