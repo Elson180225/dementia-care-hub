@@ -22,6 +22,17 @@ const KEY_FIELDS = {
   enquiries: ["status", "admin_comment"],
   faqs: ["category"],
 };
+// Where each type of item appears on the public website (shown under "Show").
+const WHERE_SHOWN = {
+  learning_resources: { text: "Education & Events → Online Education, under \"Approved Learning Material\". Resources whose topic is a caregiver code also appear in Caregiver Support. Only items set to Published (and reviewed as current) are shown.", link: "/learn-events/online-education" },
+  faqs: { text: "Understanding Dementia → Frequently asked questions, listed after the built-in questions. Only FAQs set to Published and reviewed as current are shown.", link: "/understand-dementia#understand-faq" },
+  content_pages: { text: "Depends on the slug: about-… sections on About the Project, caregiver-… topics in Caregiver Support, advance-planning in Find Help & Support, home as \"Project updates\" on the Home page, and understand-dementia at the top of Understanding Dementia. Only Published items are shown.", link: "/about" },
+  dcs_certificates: { text: "Not shown on the public website. This is the older certificate list; use Copy to registry to make a certificate searchable and verifiable in the DCS Training & Certification Registry." },
+  organisations: { text: "Contact details shared by all of this organisation's services. They appear with each published service on Support Services, Support Groups and the Resource Finder.", link: "/find-help/resource-finder" },
+  directory_services: { text: "Find Help & Support → Support Services, Support Groups (for support-group services) and the Resource Finder, once Published and linked to an organisation.", link: "/find-help/support-services" },
+  enquiries: { text: "Private. Messages sent through the Contact Us page; never shown on the website." },
+  subscribers: { text: "Private. People who signed up on Get Updated; never shown on the website." },
+};
 // Longer text shown in its own "Details" section.
 const DESCRIPTION_FIELDS = ["description", "body", "answer", "address"];
 
@@ -446,6 +457,7 @@ export default function Records({ module = 'website' }) {
           </button>
         )}
       </div>
+      {WHERE_SHOWN[kind] && <p className="rec-where"><strong>Where it appears:</strong> {WHERE_SHOWN[kind].text}{WHERE_SHOWN[kind].link && <> <a href={WHERE_SHOWN[kind].link} target="_blank" rel="noopener noreferrer">View page ↗</a></>}</p>}
       {/* Content pages: one compact "Quick edit" box instead of a stack of instruction cards. */}
       {kind === 'content_pages' && (
         <section className="tp-card admin-quick-edit">
