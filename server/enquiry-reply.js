@@ -92,3 +92,19 @@ export async function sendEnquiryReply({ user, id, message, env = process.env, r
  if (status !== 'sent') fail(status === 'failed' ? `The reply was not sent: ${error}` : error, 502);
  return { ok: true, sentTo: enquiry.email };
 }
+
+export const MAX_CLOSE_REASON = 500;
+
+/** Marks an enquiry Responded without emailing anyone (spam, duplicates, answered by phone). */
+export async function closeEnquiryWithoutReply({ user, id, reason, run = transaction }) {
+ if (!idPattern.test(id || '')) fail('Invalid enquiry reference');
+ const note = (typeof reason === 'string' ? reason.trim() : '').slice(0, MAX_CLOSE_REASON) || 'Closed without reply.';
+ await run(async tx => {
+  const enquiry = (await tx.query('SELECT id,status FROM enquiries WHERE id=$1 FOR UPDATE', [id])).rows[0];
+  if (!enquiry) fail('Enquiry not found', 404);
+  if (enquiry.status === 'closed') fail('This enquiry is already marked Responded', 409);
+  await tx.query("UPDATE enquiries SET status='closed',closed_at=now(),admin_comment=$2 WHERE id=$1", [id, note]);
+  await decision(tx, user, 'enquiries', id, 'closed without reply', note, enquiry.status, 'closed');
+ }, user.id);
+ return { ok: true };
+}
