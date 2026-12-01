@@ -18,3 +18,11 @@
 .dcs-row-actions button.dcs-secondary { background: #fff; color: var(--color-purple-700,#59308d); border: 1px solid #cdb6e4; }
 .dcs-review-panel { margin-top: 1rem; border: 2px solid #cdb6e4; border-radius: 16px; padding: 0 1rem 1rem; background: #fdfbff; }
 .dcs-field-hint{display:block;margin-top:.35rem;font-size:.85rem;color:#6f6779}
+/* Bulk approval in the Public approval queue */
+.dcs-bulk-panel { margin-top: 1.25rem; padding: 1.25rem; border: 1px solid #e5d9f2; border-radius: 12px; background: #faf7fc; }
+.dcs-bulk-panel h3 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.dcs-bulk-panel textarea { min-height: 80px; }
+.dcs-admin .dcs-bulk-confirm { display: flex; gap: .6rem; align-items: flex-start; line-height: 1.5; }
+.dcs-admin .dcs-bulk-confirm input { margin-top: .3rem; flex: none; }
+.dcs-admin .dcs-bulk-panel button.dcs-primary { margin-top: .5rem; }
+.dcs-table th:first-child input, .dcs-table td:first-child input { width: 18px; height: 18px; }
