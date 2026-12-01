@@ -6,7 +6,6 @@ import { Field, describe } from "../../trainer-portal/ui";
 import { enquiryStatuses, enquiryTypes } from '../../../shared/enquiry.js';
 import { serviceCategories } from '../../../shared/directory.js';
 import { recordTypes } from "../../../shared/admin-records.js";
-import ContactSettings from '../ContactSettings';
 import { qaFolderCatalog, qaFolders } from "../../../shared/qa-folder-catalog.js";
 import EmailInventory from '../EmailInventory';
 import SubscriberAudience from '../SubscriberAudience';
@@ -512,10 +511,9 @@ export default function Records({ module = 'website' }) {
       {kind === 'learning_resources' && <section className="tp-card"><h3>Caregiver resources</h3><p>Use topic caregiver-family-resource-1 through -5, or caregiver-wellbeing-resource-1 through -3. Publish only professionally approved resources with permissions.</p></section>}
 
 
-      {module !== 'website' && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
+      {module !== 'website' && kind !== 'enquiries' && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
         onReset={() => { applyFilters({}); setFilterReset(current => current + 1); }} />}
       {kind === 'subscribers' && <SubscriberAudience />}
-      {kind === 'enquiries' && <ContactSettings />}
       {notice && <p className="tp-note" role="status">{notice}</p>}
       {loading && <p role="status">Loading records…</p>}
 
