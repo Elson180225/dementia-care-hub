@@ -417,3 +417,5 @@
     transform: none;
   }
 }
+/* Sample listings in the public directory */
+.directory-example-badge { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 999px; background: #fff4d6; color: #7a4f00; font-size: .85rem; font-weight: 700; }

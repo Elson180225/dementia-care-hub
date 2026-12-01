@@ -7,7 +7,6 @@ import { enquiryStatuses, enquiryTypes } from '../../../shared/enquiry.js';
 import { serviceCategories } from '../../../shared/directory.js';
 import { recordTypes } from "../../../shared/admin-records.js";
 import ContactSettings from '../ContactSettings';
-import ListingRequestManager from '../ListingRequestManager';
 import { qaFolderCatalog, qaFolders } from "../../../shared/qa-folder-catalog.js";
 import EmailInventory from '../EmailInventory';
 import SubscriberAudience from '../SubscriberAudience';
@@ -491,10 +490,6 @@ export default function Records({ module = 'website' }) {
         onReset={() => { applyFilters({}); setFilterReset(current => current + 1); }} />}
       {kind === 'subscribers' && <SubscriberAudience />}
       {kind === 'enquiries' && <ContactSettings />}
-      {module === 'directory' &&
-        kind === 'organisations' && (
-          <ListingRequestManager />
-      )}
       {notice && <p className="tp-note" role="status">{notice}</p>}
       {loading && <p role="status">Loading records…</p>}
 

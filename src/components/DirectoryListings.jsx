@@ -116,6 +116,7 @@ export default function DirectoryListings({ groupsOnly = false, initial = {}, li
       {state === 'ready' && (records.length ? records.map(row => <article key={row.id} className="directory-result">
         {modern && <span className="rf-result-icon">{symbol(Object.keys(directoryCategories).find(key => directoryCategories[key].includes(row.category)))}</span>}
         <h3>{row.name}</h3>
+        {row.is_example && <span className="directory-example-badge">{copy.exampleOnly || 'Example only – not a real service'}</span>}
         {!groupsOnly && <p>{[...directoryTypes(row), groupLabels[row.group_type]].filter(Boolean).join(' · ')}</p>}
         {!groupsOnly && (row.description || row.specialist_field) && <p>{row.description || row.specialist_field}</p>}
         <p>{[row.address, row.postcode, row.city, row.state].filter(Boolean).join(', ')}</p>

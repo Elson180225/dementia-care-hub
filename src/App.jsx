@@ -32,7 +32,6 @@ import SupportServices from "./pages/find-help/SupportServices";
 import GovernmentFinancial from "./pages/find-help/GovernmentFinancial";
 import EquipmentPractical from "./pages/find-help/EquipmentPractical";
 import ResourceFinder from "./pages/find-help/ResourceFinder";
-import ListingRequest from "./pages/find-help/ListingRequest";
 
 /* Trainer Portal */
 import AccountForm from "./trainer-portal/AccountForm";
@@ -212,12 +211,12 @@ function App() {
 
           <Route
             path="/find-help/apply-for-listing"
-            element={<ListingRequest key="apply" requestType="apply" />}
+            element={<Navigate to="/about/contact" replace />}
           />
 
           <Route
             path="/find-help/update-listing"
-            element={<ListingRequest key="update" requestType="update" />}
+            element={<Navigate to="/about/contact" replace />}
           />
 
           {/* =========================
