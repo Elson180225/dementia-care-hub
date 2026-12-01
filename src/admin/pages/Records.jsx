@@ -52,7 +52,6 @@ const WHERE_SHOWN = {
   organisations: { text: "Contact details shared by all of this organisation's services. They appear with each published service on Support Services, Support Groups and the Resource Finder.", link: "/find-help/resource-finder" },
   directory_services: { text: "Find Help & Support → Support Services, Support Groups (for support-group services) and the Resource Finder, once Published and linked to an organisation.", link: "/find-help/support-services" },
   enquiries: { text: "Private. Messages sent through the Contact Us page; never shown on the website." },
-  subscribers: { text: "Private. People who signed up on Get Updated; never shown on the website." },
 };
 // Longer text shown in its own "Details" section.
 const DESCRIPTION_FIELDS = ["description", "body", "answer", "address"];
@@ -511,7 +510,7 @@ export default function Records({ module = 'website' }) {
       {kind === 'learning_resources' && <section className="tp-card"><h3>Caregiver resources</h3><p>Use topic caregiver-family-resource-1 through -5, or caregiver-wellbeing-resource-1 through -3. Publish only professionally approved resources with permissions.</p></section>}
 
 
-      {module !== 'website' && kind !== 'enquiries' && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
+      {module !== 'website' && !['enquiries', 'subscribers'].includes(kind) && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
         onReset={() => { applyFilters({}); setFilterReset(current => current + 1); }} />}
       {kind === 'subscribers' && <SubscriberAudience />}
       {notice && <p className="tp-note" role="status">{notice}</p>}
