@@ -2642,47 +2642,6 @@ function CertifiedTrainers() {
       />
 
       {/* ======================================================
-          ADVISORY BOARD
-      ====================================================== */}
-      <section className="ct-advisory-section">
-        <div className="section-container">
-          <div className="ct-advisory-header">
-            <span className="ct-section-eyebrow advisory">{le.trainerGovernance.nonHcp}</span>
-            <h3 className="ct-section-title">{le.trainerGovernance.nonHcp}</h3>
-            <p className="ct-section-sub">
-              {le.trainerGovernance.nonHcpIntro}
-            </p>
-          </div>
-
-          <div className="ct-advisory-grid">
-            {advisoryFacilitators.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                className="ct-advisory-card"
-                style={{ "--advisory-color": t.badgeColor || "#1e3a8a" }}
-                onClick={() => setSelectedFacilitatorModal(t)}
-                aria-label={`View profile of ${t.name}`}
-              >
-                <div className="ct-advisory-avatar">
-                  <span className="ct-advisory-initials">{t.initials}</span>
-                </div>
-                <div className="ct-advisory-info">
-                  <span className="ct-advisory-badge">{le.trainerGovernance.nonHcp}</span>
-                  <strong className="ct-advisory-name">{t.name}</strong>
-                  <span className="ct-advisory-role">{t.role}</span>
-                  <span className="ct-advisory-inst">{t.institution.split(",")[0]}</span>
-                </div>
-                <div className="ct-advisory-footer">
-                  <span className="ct-advisory-cta"><Trans id="viewProfileArrow">View profile →</Trans></span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ======================================================
           DIRECTORY — filter + grid
       ====================================================== */}
       <section id="trainer-directory" className="trainer-directory-section">
