@@ -1854,16 +1854,6 @@ function EventsSection() {
   const [selectedLanguage, setSelectedLanguage] = useState("All languages");
   const [statusFilter, setStatusFilter] = useState("all"); // 'all', 'upcoming', 'completed'
 
-  // Format list for filtering
-  const eventFormats = ["All formats", "Dialogue", "Expo", "Forum", "Workshop", "Seminar", "RCBC Webinar", "CT Webinar", "DCS-Family", "DCS-TTT", "Public Talk", "Other"];
-
-  const availableCities = useMemo(() => {
-    const set = new Set(["Online", ...cities, "Sarikei", "Mukah", "Kapit", "Betong", "Sri Aman", "Limbang", "Serian"]);
-    activities.forEach((a) => {
-      if (a.city?.trim()) set.add(a.city.trim());
-    });
-    return [...set].sort();
-  }, [activities]);
 
   // Filtered community activities
   const filteredEvents = useMemo(() => {
@@ -2181,117 +2171,8 @@ function EventsSection() {
       {/* ---- Section 3: Interactive Event Finder & Filter Bar ---- */}
       <section id="event-finder" className="events-feature-section event-finder-section">
         <div className="section-container">
-          <div className="events-section-header">
-            <span className="section-label">{ev.findRegisterEyebrow || "Find & Register"}</span>
-            <h2>{ev.exploreTitle || "Explore Community Events & Workshops"}</h2>
-            <p>
-              {ev.exploreDesc || "Filter through public dialogues, regional care expos, educational workshops, and forums across Sarawak. Click any card to view details or register externally."}
-            </p>
-          </div>
-
-          {/* Interactive Filter Bar */}
-          <div className="event-finder-bar">
-            {/* Search Input */}
-            <div className="finder-search-field">
-              <span className="finder-search-icon" aria-hidden="true">🔍</span>
-              <input
-                type="text"
-                placeholder={le?.eventsSection?.searchPlaceholder || "Search events by title, venue, city, or speaker..."}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                aria-label={translateLabel("Search events", "searchEvents")}
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  className="finder-clear-input"
-                  onClick={() => setSearchQuery("")}
-                  aria-label={translateLabel("Clear search input", "clearSearchInput")}
-                ><Trans>
-                  &times;
-                </Trans></button>
-              )}
-            </div>
-
-            {/* Filter Selects & Controls */}
-            <div className="finder-controls-row">
-              <div className="finder-select-wrap">
-                <label htmlFor="city-filter-select" className="sr-only">{ev.filterCity || "Filter by city"}</label>
-                <select
-                  id="city-filter-select"
-                  value={selectedCity}
-                  onChange={(e) => setSelectedCity(e.target.value)}
-                >
-                  <option>{ev.allCities || "All cities"}</option>
-                  {availableCities.map((c) => (
-                    <option key={c} value={c}>{c}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="finder-select-wrap">
-                <label htmlFor="format-filter-select" className="sr-only">{ev.filterFormat || "Filter by format"}</label>
-                <select
-                  id="format-filter-select"
-                  value={selectedFormat}
-                  onChange={(e) => setSelectedFormat(e.target.value)}
-                >
-                  {eventFormats.map((fmt) => (
-                    <option key={fmt} value={fmt}>{fmt}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="finder-select-wrap">
-                <label htmlFor="lang-filter-select" className="sr-only">{ev.filterLanguage || "Filter by language"}</label>
-                <select
-                  id="lang-filter-select"
-                  value={selectedLanguage}
-                  onChange={(e) => setSelectedLanguage(e.target.value)}
-                >
-                  <option>{ev.allLanguages || "All languages"}</option>
-                  {languages.map((l) => (
-                    <option key={l} value={l}>{l}</option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Status Toggle Pills */}
-              <div className="finder-status-pills">
-                <button
-                  type="button"
-                  className={`status-pill ${statusFilter === "all" ? "active" : ""}`}
-                  onClick={() => setStatusFilter("all")}
-                >
-                  {ev.all || "All"}
-                </button>
-                <button
-                  type="button"
-                  className={`status-pill ${statusFilter === "upcoming" ? "active" : ""}`}
-                  onClick={() => setStatusFilter("upcoming")}
-                >
-                  {ev.upcoming || "Upcoming"}
-                </button>
-                <button
-                  type="button"
-                  className={`status-pill ${statusFilter === "completed" ? "active" : ""}`}
-                  onClick={() => setStatusFilter("completed")}
-                >
-                  {ev.past || "Past"}
-                </button>
-              </div>
-
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  className="finder-reset-btn"
-                  onClick={clearAllFilters}
-                >
-                  {ev.resetFilters || "Reset Filters"}
-                </button>
-              )}
-            </div>
-          </div>
+          {/* Heading, search and filters removed at the team's request; the event cards remain. */}
+          <h2 className="sr-only">{ev.exploreTitle || "Explore Community Events & Workshops"}</h2>
 
           {/* Results Summary Counter */}
           <div className="finder-results-counter">
