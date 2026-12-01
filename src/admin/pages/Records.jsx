@@ -21,10 +21,32 @@ const KEY_FIELDS = {
   enquiries: ["status", "admin_comment"],
   faqs: ["category"],
 };
+// Short forms: only these fields are shown. Source and review details are
+// filled in automatically when the item is saved (see simpleDefaults).
+const SIMPLE_FORMS = {
+  faqs: ["question", "answer", "publication_status"],
+  organisations: ["is_example", "name", "category", "address", "city", "phone", "email", "website", "publication_status"],
+  directory_services: ["organisation_id", "category", "service_type", "group_type", "description", "city", "languages", "opening_hours", "eligibility", "fees", "accepting_volunteers", "volunteer_details", "publication_status"],
+};
+function simpleDefaults(kind, values) {
+  const out = { ...values };
+  if (kind === "faqs" && !out.slug) {
+    const base = String(out.question || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "faq";
+    out.slug = `${base}-${Date.now().toString(36)}`;
+  }
+  if (!out.language) out.language = "English";
+  if (out.publication_status === "published") {
+    out.source = out.source || "RCBC (entered in admin)";
+    out.review_status = "current";
+    out.last_reviewed_at = nowLocal();
+    if (!out.next_review_at) out.next_review_at = toLocal(new Date(Date.now() + 365 * 86400000), "datetime-local");
+  }
+  return out;
+}
 // Where each type of item appears on the public website (shown under "Show").
 const WHERE_SHOWN = {
   learning_resources: { text: "Education & Events → Online Education, under \"Approved Learning Material\". Resources whose topic is a caregiver code also appear in Caregiver Support. Only items set to Published (and reviewed as current) are shown.", link: "/learn-events/online-education" },
-  faqs: { text: "Understanding Dementia → Frequently asked questions, listed after the built-in questions. Only FAQs set to Published and reviewed as current are shown.", link: "/understand-dementia#understand-faq" },
+  faqs: { text: "Understanding Dementia → Frequently asked questions. All of the site's FAQs are listed here; edit, add or unpublish them and the page follows. Only FAQs set to Published are shown.", link: "/understand-dementia#understand-faq" },
   content_pages: { text: "Depends on the slug: about-… sections on About the Project, caregiver-… topics in Caregiver Support, advance-planning in Find Help & Support, home as \"Project updates\" on the Home page, and understand-dementia at the top of Understanding Dementia. Only Published items are shown.", link: "/about" },
   dcs_certificates: { text: "Not shown on the public website. This is the older certificate list; use Copy to registry to make a certificate searchable and verifiable in the DCS Training & Certification Registry." },
   organisations: { text: "Contact details shared by all of this organisation's services. They appear with each published service on Support Services, Support Groups and the Resource Finder.", link: "/find-help/resource-finder" },
@@ -329,14 +351,15 @@ export default function Records({ module = 'website' }) {
   }
 
   async function save() {
-    const found = validate(config, editing.values, kind );
+    const values = SIMPLE_FORMS[kind] ? simpleDefaults(kind, editing.values) : editing.values;
+    const found = validate(config, values, kind );
     if (kind === 'subscribers' && !editing.id && !editing.values.country.trim()) found.country = 'Country is required.';
     setErrors(found);
     if (Object.keys(found).length) return;
     if (kind === 'enquiries' && editing.values.status !== 'new' && !editing.values.admin_comment?.trim()) {
       setErrors({ admin_comment: 'Describe the follow-up or outcome before saving.' }); return;
     }
-    const ok = await send({ id: editing.id, values: toPayload(config, editing.values) }, "Record saved.");
+    const ok = await send({ id: editing.id, values: toPayload(config, values) }, "Record saved.");
     if (ok) setEditing(null);
   }
 
@@ -403,11 +426,12 @@ export default function Records({ module = 'website' }) {
           {(() => {
             // Clean layout: key and required fields first, then the longer text,
             // and everything optional folded away under "More options".
-            const visible = config.fields.filter(([name, , type, required]) =>
+            const simple = SIMPLE_FORMS[kind];
+            const visible = config.fields.filter(([name, , type, required]) => simple ? simple.includes(name) :
               isMandatory(name, required) || (KEY_FIELDS[kind] || []).includes(name) || name === "publication_status" || (type === "textarea" && DESCRIPTION_FIELDS.includes(name)) || type === "checkbox");
             const basic = visible.filter(([name, , type]) => !(type === "textarea" && DESCRIPTION_FIELDS.includes(name)));
             const description = visible.filter(([name, , type]) => type === "textarea" && DESCRIPTION_FIELDS.includes(name));
-            const more = config.fields.filter(field => !visible.includes(field));
+            const more = simple ? [] : config.fields.filter(field => !visible.includes(field));
             const cell = field => {
               const [name, , type] = field;
               const wide = type === "textarea" || type === "array" || type === "checkbox" || (kind === "learning_resources" && name === "url");

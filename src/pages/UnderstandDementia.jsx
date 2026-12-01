@@ -5,6 +5,7 @@ import ReadMore from "../components/ReadMore/ReadMore";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext";
+import { translations } from "../i18n/translations";
 import "./UnderstandDementia.css";
 import HeroPhoto from "../components/HeroPhoto/HeroPhoto";
 import heroPhoto from "../assets/banner-healthy-ageing.jpg";
@@ -96,14 +97,30 @@ function UnderstandDementia() {
     return () => { active = false; };
   }, []);
   const adminFaqs = translateContent(rawAdminFaqs, "records/faqs");
-  const builtInFaqs = faqItems.slice(0, 10);
-  const builtInQuestions = new Set(builtInFaqs.map((faq) => String(faq.q).trim().toLowerCase()));
-  const visibleFaqs = [
-    ...builtInFaqs,
-    ...adminFaqs
-      .filter((row) => !builtInQuestions.has(String(row.question).trim().toLowerCase()))
-      .map((row) => ({ q: row.question, a: row.answer })),
-  ];
+  // English built-in list, in the same order as the ud-faq-NN admin records.
+  const enRaw = translations.en.understandDementia || {};
+  const englishFaqs = (enRaw.faqs || understandingDementiaContent.faqs).map((faq, idx) => ({ ...understandingDementiaContent.faqs[idx], ...faq }));
+  for (const [q, a] of extraFaqs.en) if (!englishFaqs.some((faq) => faq.q === q)) englishFaqs.push({ q, a });
+  const seededNumber = (row) => { const m = /^ud-faq-(\d+)$/.exec(row.slug || ""); return m ? Number(m[1]) : null; };
+  let visibleFaqs;
+  if (!rawAdminFaqs.some((row) => seededNumber(row))) {
+    // Before the built-in FAQs are copied into admin: built-in list plus any admin extras.
+    const builtInFaqs = faqItems.slice(0, 10);
+    const builtInQuestions = new Set(builtInFaqs.map((faq) => String(faq.q).trim().toLowerCase()));
+    visibleFaqs = [...builtInFaqs, ...adminFaqs.filter((row) => !builtInQuestions.has(String(row.question).trim().toLowerCase())).map((row) => ({ q: row.question, a: row.answer }))];
+  } else {
+    // Admin is the source: copied FAQs first (in order), then new ones. An unchanged
+    // copied FAQ keeps its built-in translation and link; edited ones show admin text.
+    visibleFaqs = rawAdminFaqs
+      .map((raw, index) => ({ raw, shown: adminFaqs[index], order: seededNumber(raw) ?? 1000 + index }))
+      .sort((x, y) => x.order - y.order)
+      .map(({ raw, shown }) => {
+        const n = seededNumber(raw);
+        const english = n ? englishFaqs[n - 1] : null;
+        if (english && raw.question === english.q && raw.answer === english.a && faqItems[n - 1]) return faqItems[n - 1];
+        return { q: shown.question, a: shown.answer };
+      });
+  }
   const reviewCopy = t.reviewCopy;
   const LIVING_SECTIONS = t.livingSections;
   const [publishedLivingCopy, setPublishedLivingCopy] = useState({});

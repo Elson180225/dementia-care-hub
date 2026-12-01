@@ -58,7 +58,7 @@ export default function Participants() {
   const currentPage = Math.min(page,totalPages);
   const visible = filtered.slice((currentPage-1)*15,currentPage*15);
   return <section className="participants-workspace" aria-busy={busy}>
-    <header className="pm-heading"><div><span className="pm-eyebrow">EVENTS</span><h1>Event registrations & participants</h1><p>Import registrations from Google Forms, manage the participant list and send reminders.</p></div><span className="pm-private">Admins only</span></header>
+    <header className="pm-heading"><div><span className="pm-eyebrow">EVENTS</span><h1>Event registrations & participants</h1><p>Import registrations from Google Forms, manage the participant list and send reminders.</p></div></header>
     <ParticipantEventPicker events={events} activityId={activityId} groupId={params.get('programme')||''} busy={busy} onChoose={(programme,activity)=>setParams({programme,...(activity?{activity}:{})})}/>
     {!activityId&&<div className="pm-empty"><h2>Select an intake to manage registrations</h2><p>Choose a programme above, then open its dated intake. Standalone webinars and unlinked historical activities remain under Webinars &amp; other events.</p></div>}
     {error && <p className="pm-alert pm-alert-error" role="alert">{error}</p>}{notice && <p className="pm-alert pm-alert-success" role="status">{notice}</p>}

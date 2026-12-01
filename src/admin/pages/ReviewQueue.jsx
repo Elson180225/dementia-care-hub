@@ -1,5 +1,4 @@
 import { useState } from "react";
-import {Link} from 'react-router-dom';
 import { useTrainer } from "../../trainer-portal/TrainerContext";
 import { buildQueue } from "../../trainer-portal/selectors";
 import { eventDateTime } from "../../../shared/event-dates";
@@ -39,7 +38,6 @@ const RECORD_LABEL = {
 export default function ReviewQueue() {
   const { state, dispatch } = useTrainer();
   const queue = buildQueue(state);
-  const pendingPublication = state.activities.filter(activity => activity.contentApprovalStatus === "pending" && !activity.cancelledAt).length;
   const [comments, setComments] = useState({});
   const [refs, setRefs] = useState({});
   const [errors, setErrors] = useState({});
@@ -68,10 +66,9 @@ export default function ReviewQueue() {
   return (
     <>
       <h1>Approvals</h1>
-      <section className="tp-card"><h2>Education &amp; Events reviews</h2><p>Choose what you want to review.</p><div className="tp-actions"><Link className="tp-btn tp-btn-ghost" to="/admin/learn-events?section=library&review=pending">Review publication &amp; webinar materials ({pendingPublication} pending)</Link><Link className="tp-btn tp-btn-ghost" to="/admin/dcs-registry?tab=review">Review training records &amp; public consent</Link><Link className="tp-btn tp-btn-ghost" to="/admin/contribution">Review individual contributions</Link></div></section>
 
       <h2>Requests and submissions</h2>
-      {queue.length === 0 && <p className="tp-card">No requests in this queue. Use the links above to check publication, training records and contributions.</p>}
+      {queue.length === 0 && <p className="tp-card">No requests in this queue right now.</p>}
 
       <ul className="tp-cards">
         {queue.map((item) => (

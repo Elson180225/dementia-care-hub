@@ -62,7 +62,7 @@ test('admin online activity counts and publication links reflect review status',
  }}));
  await page.goto('/admin/review');
  await expect(page.getByText(/Imported for RCBC review/)).toBeVisible();
- await page.getByRole('link',{name:/Review publication.*1 pending/}).click();
+ await page.goto('/admin/learn-events?section=library&review=pending');
  await expect(page.getByRole('combobox',{name:'Publication review',exact:true})).toHaveValue('pending');
  const onlineSection=page.getByRole('button',{name:'Online Education',exact:true});
  await onlineSection.focus();
@@ -82,9 +82,9 @@ test('admin registry reveals completion and certificate fields as needed on mobi
  await expect(page.getByLabel('Completion date')).toHaveCount(0);
  await page.getByLabel('Training status').selectOption('completed');
  await expect(page.getByLabel('Completion date')).toBeVisible();
- await expect(page.locator('form').getByLabel('Certificate number',{exact:true})).toHaveCount(0);
+ await expect(page.locator('form').getByRole('textbox',{name:/^Certificate number/})).toHaveCount(0);
  await page.getByRole('button',{name:'Add certificate details'}).click();
- await expect(page.locator('form').getByLabel('Certificate number',{exact:true})).toBeVisible();
+ await expect(page.locator('form').getByRole('textbox',{name:/^Certificate number/})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
 });
 

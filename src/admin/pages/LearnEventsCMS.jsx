@@ -11,7 +11,9 @@ import WebinarLibrary from './WebinarLibrary';
 import "../../trainer-portal/TrainerPortal.css";
 
 export default function LearnEventsCMS({ initialTab = "sessions" }) {
-  const {search}=useLocation();
+  const {search,pathname}=useLocation();
+  // Trainer Management (/admin/trainers) shows only the trainer tools, without the section bar.
+  const trainerManagement=pathname.replace(/\/$/,'').endsWith('/admin/trainers');
   const [activeTab, setActiveTab] = useState(()=>new URLSearchParams(search).get('section')==='library'?'library':initialTab);
   useEffect(()=>{const params=new URLSearchParams(search);if(params.get('activity'))setActiveTab('sessions');else if(params.get('section')==='library')setActiveTab('library');},[search]);
   const [content, setContent] = useState(null);
@@ -71,8 +73,8 @@ export default function LearnEventsCMS({ initialTab = "sessions" }) {
     <div className="learn-events-cms-admin">
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1.25rem", flexWrap: "wrap", gap: "1rem" }}>
         <div>
-          <h1 style={{ margin: 0 }}>Education &amp; Events Management</h1>
-          <p>Manage programme information and dated activities. Publication review, registrations, training records and completion are separate decisions.</p>
+          <h1 style={{ margin: 0 }}>{trainerManagement ? "Trainer Management" : <>Education &amp; Events Management</>}</h1>
+          <p>{trainerManagement ? "Certified trainers, their teaching permissions and public listing." : "Manage programme information and dated activities. Publication review, registrations, training records and completion are separate decisions."}</p>
         </div>
         {!["sessions","online","physical","roadmap","outreach","trainers","library"].includes(activeTab) && (
           <button
@@ -100,7 +102,7 @@ export default function LearnEventsCMS({ initialTab = "sessions" }) {
       )}
 
 
-      <nav className="tp-nav tp-section-nav" aria-label="Education and Events sections">
+      {!trainerManagement && <nav className="tp-nav tp-section-nav lecms-tabs" aria-label="Education and Events sections">
         {[
           ["library", "Publication & webinar library"],
           ["sessions", "Events & workshops"],
@@ -113,7 +115,7 @@ export default function LearnEventsCMS({ initialTab = "sessions" }) {
           <button key={section} type="button" aria-pressed={section === activeTab}
             onClick={() => setActiveTab(section)}>{label}</button>
         ))}
-      </nav>
+      </nav>}
 
       {activeTab === "sessions" && <Activities admin={true} />}
       {activeTab === 'library' && <WebinarLibrary />}
