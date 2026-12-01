@@ -2416,116 +2416,6 @@ function EventsSection() {
    SECTION 4: CERTIFIED TRAINERS (Restored & Supercharged with ADFM & Toolkit)
    ================================================================ */
 /* ================================================================
-   MEDICAL CAROUSEL — draggable, auto-flowing, prev/next
-   ================================================================ */
-function MedicalCarousel({ trainers: carouselTrainers, onSelect, onViewAll }) {
-  const { t, translateLabel } = useLanguage();
-  const trackRef = useRef(null);
-  const isDragging = useRef(false);
-  const startX = useRef(0);
-  const startScroll = useRef(0);
-  const hasDragged = useRef(false);
-  const scrollBy = dir => {
-    const el = trackRef.current;
-    if (!el) return;
-    const card = el.querySelector(".ct-mc-card");
-    el.scrollBy({left: dir * (card ? card.offsetWidth + 20 : 280), behavior: "smooth"});
-  };
-  const onPointerDown = e => {
-    if (e.button !== 0 || carouselTrainers.length < 2) return;
-    isDragging.current = true;
-    hasDragged.current = false;
-    startX.current = e.clientX;
-    startScroll.current = trackRef.current?.scrollLeft ?? 0;
-    trackRef.current?.setPointerCapture(e.pointerId);
-  };
-  const onPointerMove = e => {
-    if (!isDragging.current || !trackRef.current) return;
-    const dx = e.clientX - startX.current;
-    if (Math.abs(dx) > 4) hasDragged.current = true;
-    trackRef.current.scrollLeft = startScroll.current - dx;
-  };
-  const onPointerUp = () => {
-    isDragging.current = false;
-    setTimeout(() => { hasDragged.current = false; }, 50);
-  };
-  if (!carouselTrainers || carouselTrainers.length === 0) return null;
-  const items = carouselTrainers;
-
-
-  return (
-    <section className="ct-carousel-section">
-      <div className="section-container">
-        <div className="ct-carousel-header">
-          <div className="ct-carousel-header-text">
-            <span className="ct-section-eyebrow">{t.learnEvents.trainerGovernance.hcp}</span>
-            <h3 className="ct-section-title">{t.learnEvents.trainerGovernance.hcp}</h3>
-            <p className="ct-section-sub">
-              {carouselTrainers.length}<Trans id="certified"> certified </Trans>{carouselTrainers.length === 1 ? "trainer" : "trainers · Drag or use the arrows to browse"}
-            </p>
-          </div>
-          {carouselTrainers.length > 1 && <div className="ct-carousel-nav-btns">
-            <button type="button" className="ct-nav-btn" onClick={() => scrollBy(-1)} aria-label={translateLabel("Previous trainer", "previousTrainer")}>←</button>
-            <button type="button" className="ct-nav-btn" onClick={() => scrollBy(1)} aria-label={translateLabel("Next trainer", "nextTrainer")}>→</button>
-          </div>}
-        </div>
-
-        <div className="ct-carousel-outer">
-          <div
-            className="ct-carousel-track"
-            ref={trackRef}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={onPointerUp}
-            role="list"
-            aria-label={t.learnEvents.trainerGovernance.hcp}
-          >
-            {items.map((trainer, idx) => (
-              <div
-                key={`mc-${trainer.id}-${idx}`}
-                className="ct-mc-card"
-                style={{ "--mc-color": trainer.badgeColor || "#0d716b" }}
-                role="listitem"
-              >
-                <div className="ct-mc-top-bar" aria-hidden="true" />
-                <div className="ct-mc-avatar-wrap">
-                  <div className="ct-mc-avatar">
-                    <span className="ct-mc-initials">{trainer.initials}</span>
-                    <span className="ct-mc-verified" aria-hidden="true">✓</span>
-                  </div>
-                </div>
-                <div className="ct-mc-body">
-                  <span className="ct-mc-badge">{t.learnEvents.trainerGovernance.hcp}</span>
-                  <strong className="ct-mc-name">{trainer.name}</strong>
-                  <span className="ct-mc-role">{trainer.role}</span>
-                  <span className="ct-mc-inst">{trainer.institution.split(",")[0]}</span>
-                </div>
-                <div className="ct-mc-footer">
-                  <button
-                    type="button"
-                    className="ct-mc-cta"
-                    onClick={() => !hasDragged.current && onSelect(trainer)}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    aria-label={`View profile of ${trainer.name}`}
-                  ><Trans id="viewProfileArrow">
-                    View profile →
-                  </Trans></button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="ct-carousel-bottom">
-          <button type="button" className="ct-view-all-btn" onClick={onViewAll}><Trans id="viewDirectoryArrow">View full directory →</Trans></button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ================================================================
    SECTION 4: CERTIFIED TRAINERS
    ================================================================ */
 function TrainerPermissions({trainer}){
@@ -2577,12 +2467,6 @@ function CertifiedTrainers() {
     return true;
   }), [trainers, activeCategory, trainerCity, trainerLanguage, searchQuery]);
 
-  const scrollToDirectory = (category = "all") => {
-    setActiveCategory(category);
-    const el = document.getElementById("trainer-directory");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-  };
-
   const defaultTrainerSteps = [
     { num: "01", title: "Learn", subtitle: "Foundations & Clinical Insight", desc: "Build a strong understanding of dementia types, symptom progression, and person-centred care principles guided by ADFM syllabus." },
     { num: "02", title: "Prepare", subtitle: "Audience & Curriculum Selection", desc: "Select the appropriate DCS module and tailor slide decks to your local community dialect." },
@@ -2631,15 +2515,6 @@ function CertifiedTrainers() {
       <div className="section-container">
         <TrainerPortalCallout />
       </div>
-
-      {/* ======================================================
-          CAROUSEL — Medical Professionals
-      ====================================================== */}
-      <MedicalCarousel
-        trainers={clinicalFacilitators}
-        onSelect={setSelectedFacilitatorModal}
-        onViewAll={() => scrollToDirectory("hcp")}
-      />
 
       {/* ======================================================
           DIRECTORY — filter + grid
