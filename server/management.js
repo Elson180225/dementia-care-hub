@@ -268,7 +268,7 @@ export async function managementHandler(req, res, url, send) {
                 [id],
             )).rows[0];
         if (config.readonlyCreate && !old) {
-            fail("Enquiries are created through the contact form");
+            fail(config.table === "subscribers" ? "Subscribers are added when people sign up on the website" : "Enquiries are created through the contact form");
         }
         if (data.remove) {
             if (!old) fail("Record not found", 404);
