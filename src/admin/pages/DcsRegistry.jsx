@@ -52,7 +52,9 @@ export default function DcsRegistry() {
    setForm({...blank(),...(person&&{participant_key:person.participant_key,name:person.name,email:person.email||''})});
    setShowEditor(true);selectTab('add');editorHeading.current?.focus();
  }
- const listQuery=new URLSearchParams({...filters,page,...(tab==='review'?{pending:'1'}:{})});
+ // Only search by year once a full 4-digit year has been typed.
+ const searchFilters={...filters,year:/^\d{4}$/.test(filters.year||'')?filters.year:''};
+ const listQuery=new URLSearchParams({...searchFilters,page,...(tab==='review'?{pending:'1'}:{})});
  useEffect(()=>{let active=true;setError('');api(endpoint+'?'+listQuery).then(v=>{if(active)setData(v);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[filters,page,revision,tab]);
  async function run(fn) {setBusy(true);setError('');setNotice('');try{await fn();}catch(e){setError(e.message);}finally{setBusy(false);}}
  function refresh(message){setNotice(message);setRevision(v=>v+1);}
@@ -74,7 +76,7 @@ export default function DcsRegistry() {
 
  {(tab==='records'||tab==='review')&&<fieldset disabled={busy} className="dcs-panel"><legend>{tab==='review'?'Records awaiting public approval':'Search and export'}</legend>
   {tab==='review'&&<p className="dcs-help">Only records that still need verification, consent evidence, or website approval appear here. Complete all three steps on Review before a name appears on the public register.</p>}
-  <div className="dcs-fields">{['q','programme','location','year'].map(k=><label key={k}>{({q:'Name or certificate number',programme:'Exact programme',location:'Exact training location',year:'Attendance year'})[k]}<input value={filters[k]} onChange={e=>{setPage(1);setFilters({...filters,[k]:e.target.value});}}/></label>)}{tab==='records'&&<label>Status<select value={filters.status} onChange={e=>{setPage(1);setFilters({...filters,status:e.target.value});}}><option value="">All</option><option value="attended">Attended</option><option value="completed">Completed</option></select></label>}</div>
+  <div className="dcs-fields">{['q','programme','location','year'].map(k=><label key={k}>{({q:'Name or certificate number',programme:'Exact programme',location:'Exact training location',year:'Attendance year'})[k]}{k==='year'?<><input value={filters.year} inputMode="numeric" maxLength={4} placeholder="e.g. 2026" aria-describedby="dcs-year-hint" onChange={e=>{setPage(1);setFilters({...filters,year:e.target.value.replace(/\D/g,'').slice(0,4)});}}/><small id="dcs-year-hint" className="dcs-field-hint">{filters.year&&filters.year.length<4?'Type all 4 digits, for example 2026.':'4-digit year, or leave blank for all years.'}</small></>:<input value={filters[k]} onChange={e=>{setPage(1);setFilters({...filters,[k]:e.target.value});}}/>}</label>)}{tab==='records'&&<label>Status<select value={filters.status} onChange={e=>{setPage(1);setFilters({...filters,status:e.target.value});}}><option value="">All</option><option value="attended">Attended</option><option value="completed">Completed</option></select></label>}</div>
   {tab==='records'&&<button type="button" onClick={()=>run(async()=>download((await api(endpoint+'?'+listQuery+'&export=csv')).csv,'dcs-registry.csv'))}>Export filtered CSV (private data)</button>}
   {registryTable}
   {tab==='records'&&<div className="tp-actions"><button type="button" disabled={busy} onClick={()=>startRecord()}>Add programme record</button></div>}

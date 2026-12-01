@@ -66,7 +66,9 @@ export function searchOptions(params) {
   const q=(params.get('q')||'').trim(),programme=(params.get('programme')||'').trim(),status=params.get('status')||'',location=(params.get('location')||'').trim(),year=params.get('year')||'';
   const pendingParam=params.get('pending');
   const pending=pendingParam==='1';
-  if(q.length>200||programme.length>200||location.length>200||status&&!['attended','completed'].includes(status)||year&&!/^[1-9]\d{3}$/.test(year)||(pendingParam!=null&&pendingParam!==''&&!pending)) throw new Error('Invalid filter');
+  if(year&&!/^[1-9]\d{3}$/.test(year)) throw new Error('Attendance year must be a 4-digit year, for example 2026.');
+  if(q.length>200||programme.length>200||location.length>200) throw new Error('Search terms must be 200 characters or fewer.');
+  if(status&&!['attended','completed'].includes(status)||(pendingParam!=null&&pendingParam!==''&&!pending)) throw new Error('Invalid filter');
   return {page,q,programme,status,location,year,pending,limit:20,offset:(page-1)*20};
 }
 
