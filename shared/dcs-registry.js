@@ -1,6 +1,6 @@
 import {parseParticipantCsv} from './participants.js';
 export const columns=['participant_key','name','email','programme','intake','training_location','attendance_date','activity_id','organiser','source_reference','assessment_reference','evidence_reference','status','completion_date','certificate_ref','issued_at','issuer'];
-export const fieldLabels={participant_key:'Participant reference',name:'Participant name',email:'Email address (private)',programme:'Programme',intake:'Batch / intake',training_location:'Training location',attendance_date:'Attendance date',activity_id:'Linked activity ID (optional)',organiser:'Organiser',source_reference:'Source reference (private)',assessment_reference:'Assessment reference (private)',evidence_reference:'Evidence reference (private)',status:'Training status',completion_date:'Completion date',certificate_ref:'Certificate number',issued_at:'Certificate issue date',issuer:'Certificate issuer',legacyId:'Legacy certificate ID'};
+export const fieldLabels={participant_key:'Participant reference',name:'Participant name',email:'Email address (private)',programme:'Programme',intake:'Batch / intake',training_location:'Training location',attendance_date:'Attendance date',activity_id:'Linked activity ID (optional)',organiser:'Organiser',source_reference:'Source reference (private)',assessment_reference:'Assessment reference or link (private)',evidence_reference:'Evidence note or link (private)',status:'Training status',completion_date:'Completion date',certificate_ref:'Certificate number',issued_at:'Certificate issue date',issuer:'Certificate issuer',legacyId:'Legacy certificate ID'};
 export const requiredFields=['participant_key','name','programme','intake','training_location','attendance_date','organiser','source_reference'];
 export const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function normalizeRecord(input) {
@@ -42,6 +42,16 @@ export function bulkReviewChoices(data) {
   if(data.confirmed!==true) throw new Error('Confirm that every selected record was checked and consented before approving.');
   const choices=reviewChoices({verified:true,public_consent:true,approved_public_display:true,consent_note:data.consent_note});
   return {ids,choices};
+}
+// Private evidence uploads on a registry record: up to 5 admin-only file links.
+export const maxEvidenceFiles=5;
+export function normalizeEvidenceFiles(list) {
+  if(list==null) return [];
+  if(!Array.isArray(list)) throw new Error('Evidence files must be a list of uploaded files');
+  const files=[...new Set(list.map(v=>String(v||'').trim()).filter(Boolean))];
+  if(files.length>maxEvidenceFiles) throw new Error(`Attach up to ${maxEvidenceFiles} evidence files per record`);
+  if(files.some(v=>!/^\/api\/files\/[a-f0-9-]{36}$/.test(v))) throw new Error('Evidence files must be private uploads');
+  return files;
 }
 export function parseRegistryCsv(text) {
  if(typeof text!=='string'||text.length>1000000) throw new Error('CSV exceeds 1 MB');

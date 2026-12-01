@@ -1,7 +1,8 @@
 import {pool,transaction} from './db.js';
 import {body,currentUser,fail} from './auth.js';
 import {isAllowedOrigin} from './origin.js';
-import {bulkReviewChoices,normalizeRecord,previewRecords,publicRecord,registryCsv,searchOptions,assertCurrentRecord,reviewChoices} from '../shared/dcs-registry.js';
+import {validateFileLinks} from './uploads.js';
+import {normalizeEvidenceFiles,bulkReviewChoices,normalizeRecord,previewRecords,publicRecord,registryCsv,searchOptions,assertCurrentRecord,reviewChoices} from '../shared/dcs-registry.js';
 const select=`SELECT r.*,to_char(r.updated_at,'YYYY-MM-DD HH24:MI:SS.USOF') AS updated_at,to_char(r.attendance_date,'YYYY-MM-DD') AS attendance_date,to_char(r.completion_date,'YYYY-MM-DD') AS completion_date,to_char(r.issued_at,'YYYY-MM-DD') AS issued_at,p.participant_key,p.name,p.email FROM dcs_registry_records r JOIN dcs_registry_participants p ON p.id=r.participant_id`;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function all(db) {return (await db.query(select+' ORDER BY p.name,r.programme,r.intake,r.id')).rows;}
@@ -14,7 +15,8 @@ async function validateActivities(db,preview) {
 async function insert(db,r,legacy=null) {
  let p=(await db.query('SELECT * FROM dcs_registry_participants WHERE participant_key=$1',[r.participant_key])).rows[0];
  if(!p) p=(await db.query('INSERT INTO dcs_registry_participants(participant_key,name,email) VALUES($1,$2,$3) RETURNING *',[r.participant_key,r.name,r.email])).rows[0];
- await db.query(`INSERT INTO dcs_registry_records(participant_id,programme,intake,status,completion_date,certificate_ref,issued_at,issuer,legacy_certificate_id,training_location,attendance_date,activity_id,organiser,source_reference,assessment_reference,evidence_reference) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,[p.id,r.programme,r.intake,r.status,r.completion_date||null,r.certificate_ref||null,r.issued_at||null,r.issuer||null,legacy,r.training_location,r.attendance_date,r.activity_id||null,r.organiser,r.source_reference,r.assessment_reference,r.evidence_reference]);
+ const inserted=await db.query(`INSERT INTO dcs_registry_records(participant_id,programme,intake,status,completion_date,certificate_ref,issued_at,issuer,legacy_certificate_id,training_location,attendance_date,activity_id,organiser,source_reference,assessment_reference,evidence_reference) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,[p.id,r.programme,r.intake,r.status,r.completion_date||null,r.certificate_ref||null,r.issued_at||null,r.issuer||null,legacy,r.training_location,r.attendance_date,r.activity_id||null,r.organiser,r.source_reference,r.assessment_reference,r.evidence_reference]);
+ return inserted.rows[0]?.id;
 }
 export async function dcsRegistryHandler(req,res,url,send) {
  const publicAccess=url.pathname==='/api/public/dcs-registry';
@@ -57,7 +59,12 @@ export async function dcsRegistryHandler(req,res,url,send) {
     await validateActivities(db,preview);
     if(data.action==='preview') return {preview,valid:preview.every(r=>!r.error)};
     if(preview.some(r=>r.error)) fail(preview.filter(r=>r.error).map(r=>`Row ${r.row}: ${r.error}`).join('; '),409);
-    for(const r of preview) await insert(db,r.record,legacy);
+    const evidenceFiles=data.action==='create'?normalizeEvidenceFiles(data.record?.evidence_files):[];
+    if(evidenceFiles.length) await validateFileLinks(db,user,evidenceFiles);
+    for(const r of preview) {
+     const newId=await insert(db,r.record,legacy);
+     if(evidenceFiles.length) await db.query('UPDATE dcs_registry_records SET evidence_files=$2 WHERE id=$1',[newId,JSON.stringify(evidenceFiles)]);
+    }
     return {added:preview.length};
    }
    if(data.action==='bulk-review') {
@@ -89,6 +96,11 @@ export async function dcsRegistryHandler(req,res,url,send) {
     await db.query('UPDATE dcs_registry_participants SET name=$2,email=$3,updated_at=clock_timestamp() WHERE id=$1',[old.participant_id,r.name,r.email]);
     if(identityChanged) await db.query('UPDATE dcs_registry_records SET verified=false,public_consent=false,approved_public_display=false,reviewed_by=NULL,reviewed_at=NULL,updated_at=clock_timestamp() WHERE participant_id=$1',[old.participant_id]);
     await db.query(`UPDATE dcs_registry_records SET programme=$2,intake=$3,status=$4,completion_date=$5,certificate_ref=$6,issued_at=$7,issuer=$8,training_location=$9,attendance_date=$10,activity_id=$11,organiser=$12,source_reference=$13,assessment_reference=$14,evidence_reference=$15,verified=false,public_consent=false,approved_public_display=false,reviewed_by=NULL,reviewed_at=NULL,updated_at=clock_timestamp() WHERE id=$1`,[old.id,r.programme,r.intake,r.status,r.completion_date||null,r.certificate_ref||null,r.issued_at||null,r.issuer||null,r.training_location,r.attendance_date,r.activity_id||null,r.organiser,r.source_reference,r.assessment_reference,r.evidence_reference]);
+    if(data.record&&'evidence_files' in data.record) {
+     const files=normalizeEvidenceFiles(data.record.evidence_files);
+     await validateFileLinks(db,user,files);
+     await db.query('UPDATE dcs_registry_records SET evidence_files=$2 WHERE id=$1',[old.id,JSON.stringify(files)]);
+    }
     return {ok:true};
    }
    fail('Unknown action');
