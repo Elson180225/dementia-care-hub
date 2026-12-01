@@ -27,6 +27,10 @@ export function adminRecordQuery(kind, table, filters, { exportAll = false } = {
     if (filters.get('status') === 'active') conditions.push('r.unsubscribed_at IS NULL');
     if (filters.get('status') === 'unsubscribed') conditions.push('r.unsubscribed_at IS NOT NULL');
     order = 'r.consent_at DESC, r.id';
+    if (!exportAll) {
+      columns += ',b.status AS brevo_status,b.error AS brevo_error';
+      join = ' LEFT JOIN subscriber_brevo_sync b ON b.subscriber_id=r.id';
+    }
   }
   if (kind === 'organisations' || kind === 'directory_services') {
     if (kind === 'directory_services') {

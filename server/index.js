@@ -7,6 +7,7 @@ import { portalHandler } from './portal.js';
 import { pool } from './db.js';
 import { subscriberPool } from './subscriber-db.js';
 import { startReminderWorker } from './reminders.js';
+import { startSubscriberBrevoWorker } from './subscriber-brevo-sync.js';
 import { reviewReminderHandler } from './review-reminders.js';
 import { filesHandler } from './uploads.js';
 import { managementHandler } from './management.js';
@@ -133,4 +134,5 @@ server.listen(port, host, () => {
   console.log(`Dementia Care Connect API listening on http://${host}:${port}`);
   startEnquiryNotificationWorker();
   try {startReminderWorker();} catch(error) {console.error('Reminder worker disabled:',error.message);}
+  startSubscriberBrevoWorker();
 });
