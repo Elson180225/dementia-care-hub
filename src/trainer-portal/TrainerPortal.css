@@ -303,3 +303,12 @@ fieldset.tp-field legend { font-weight: 700; padding: 0 6px; }
 .contribution-year { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
 .contribution-year select { min-height: 44px; padding: 6px 10px; border: 1px solid var(--color-purple-400); border-radius: 8px; }
 .tp-field.contribution-search { max-width: 420px; }
+/* Enquiry reply box (Enquiries & Subscribers) */
+.enquiry-reply { display: grid; gap: 8px; margin-top: 16px; padding: 16px; border: 1px solid #e3dcec; border-radius: 10px; background: #faf8fc; }
+.enquiry-reply textarea { width: 100%; min-height: 140px; padding: 10px 12px; border: 1px solid var(--color-purple-400); border-radius: 8px; font: inherit; }
+.enquiry-reply-hint, .enquiry-reply-count { margin: 0; color: #5f566b; font-size: .92rem; }
+.enquiry-reply-count { justify-self: end; }
+.enquiry-reply-error { margin: 0; color: #a12622; font-weight: 600; }
+.enquiry-reply-past summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700); }
+.enquiry-reply-past article { margin-top: 10px; padding-top: 10px; border-top: 1px solid #ebe6f1; }
+.enquiry-reply-past p { margin: 0 0 4px; }

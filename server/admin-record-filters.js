@@ -19,6 +19,7 @@ export function adminRecordQuery(kind, table, filters, { exportAll = false } = {
       }
     }
     order = 'r.received_at DESC, r.id';
+    if (!exportAll) columns += ",(SELECT count(*)::int FROM enquiry_replies x WHERE x.enquiry_id=r.id AND x.status='sent') AS replies_sent,(SELECT max(x.sent_at) FROM enquiry_replies x WHERE x.enquiry_id=r.id AND x.status='sent') AS last_reply_at";
   }
   if (kind === 'subscribers') {
     columns = 'r.id,r.name,r.email,r.country,r.state,r.city,r.consent_version,r.consent_at,r.confirmed_at,r.unsubscribed_at,r.provider_reference';

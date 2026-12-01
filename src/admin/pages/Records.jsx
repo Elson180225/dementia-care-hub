@@ -10,6 +10,7 @@ import ContactSettings from '../ContactSettings';
 import { qaFolderCatalog, qaFolders } from "../../../shared/qa-folder-catalog.js";
 import EmailInventory from '../EmailInventory';
 import SubscriberAudience from '../SubscriberAudience';
+import EnquiryReply from '../EnquiryReply';
 
 // Fields always shown in "Basic info" (besides required ones); the rest of the
 // optional fields are folded under "More options" to keep forms short.
@@ -272,6 +273,7 @@ export default function Records({ module = 'website' }) {
   const [history, setHistory] = useState([]);
   const [historyError, setHistoryError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [replyingTo, setReplyingTo] = useState(null);
 
   // Browser Back should step back inside this page (close the form, then the
   // previous "Show" type) before leaving it, so these steps are kept in history.
@@ -528,7 +530,7 @@ export default function Records({ module = 'website' }) {
               <p>{r.unsubscribed_at ? `Unsubscribed ${fmt(r.unsubscribed_at)}` : 'Active'} · Subscribed {fmt(r.consent_at)}</p>
               <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} · {r.consent_version}</p>
             </>}
-            {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.admin_comment && <p>Latest note: {r.admin_comment}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
+            {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.replies_sent > 0 && <p>Replied by email: {r.replies_sent === 1 ? 'once' : `${r.replies_sent} times`}, last on {fmt(r.last_reply_at)}</p>}{r.admin_comment && <p>Latest note: {r.admin_comment}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
             {reviewed ? (
               <>
                 <p>Source: {r.source || <em>none yet</em>} · Last reviewed: {fmt(r.last_reviewed_at)}</p>
@@ -551,6 +553,9 @@ export default function Records({ module = 'website' }) {
                 onClick={() => { setErrors({}); setEditing({ id: r.id, values: toForm(config, r) }); }}>
                 {kind === "enquiries" ? "Record follow-up" : "Edit / correct"}
               </button>
+              {kind === "enquiries" && replyingTo !== r.id && (
+                <button className="tp-btn" disabled={busy} onClick={() => setReplyingTo(r.id)}>Reply by email</button>
+              )}
               {kind === "dcs_certificates" && (r.status === "valid"
                 ? <button className="tp-btn tp-btn-ghost" disabled={busy} title="Copy this certificate into the DCS Training & Certification Registry"
                     onClick={() => navigate("/admin/dcs-registry?tab=advanced", { state: { legacyCertificate: {
@@ -600,6 +605,10 @@ export default function Records({ module = 'website' }) {
                 </button>
               )}
             </div>
+            {kind === "enquiries" && replyingTo === r.id && (
+              <EnquiryReply enquiry={r} onClose={() => setReplyingTo(null)}
+                onSent={async (message) => { setReplyingTo(null); setNotice(message); await load(); }} />
+            )}
           </li>
         ))}
         {!loading && rows.length === 0 && <li className="tp-card">No {config.label.toLowerCase()} records yet.</li>}
