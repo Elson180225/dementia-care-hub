@@ -26,3 +26,21 @@
 .dcs-admin .dcs-bulk-confirm input { margin-top: .3rem; flex: none; }
 .dcs-admin .dcs-bulk-panel button.dcs-primary { margin-top: .5rem; }
 .dcs-table th:first-child input, .dcs-table td:first-child input { width: 18px; height: 18px; }
+/* Easier registry (how-it-works strip, badges, import guide, preview) */
+.dcs-howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .75rem; margin: 1rem 0 1.5rem; padding: 0; list-style: none; counter-reset: howto; }
+.dcs-howto li { counter-increment: howto; display: grid; gap: .25rem; padding: .9rem 1rem .9rem 3rem; position: relative; border: 1px solid #e5d9f2; border-radius: 12px; background: #fff; line-height: 1.45; }
+.dcs-howto li::before { content: counter(howto); position: absolute; left: 1rem; top: .9rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; display: grid; place-items: center; background: var(--color-purple-600, #5d2f91); color: #fff; font-size: .8rem; font-weight: 700; }
+.dcs-howto span { color: #5a4965; font-size: .92rem; }
+.dcs-muted { display: block; color: #6f6779; font-size: .85rem; line-height: 1.45; margin-top: .2rem; }
+.dcs-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; background: #f3eef8; color: #5a4965; font-size: .82rem; font-weight: 700; }
+.dcs-badge.is-live { background: #e3f4ea; color: #1f6b45; }
+.dcs-count { font-weight: 600; }
+.dcs-steps { margin: .5rem 0 1rem; padding-left: 1.25rem; line-height: 1.7; }
+.dcs-guide { margin: 1rem 0; }
+.dcs-guide summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700, #45206d); }
+.dcs-guide code { font-size: .85rem; }
+.dcs-preview { margin-top: 1rem; }
+.dcs-row-ok { color: #1f6b45; font-weight: 700; }
+.dcs-row-error { color: #a21f2a; font-weight: 600; }
+.dcs-admin .dcs-row-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.dcs-admin .dcs-row-actions button { margin: 0; padding: .45rem .8rem; font-size: .9rem; }
