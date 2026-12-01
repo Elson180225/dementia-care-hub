@@ -44,7 +44,9 @@ export default function AdminLayout() {
 
   return (
     <PortalShell
-      eyebrow="RCBC Admin Portal"
+      variant="clean"
+      siteHref="/"
+      eyebrow="RCBC Admin"
       title="Dementia Care Connect"
       userName={state.adminSession.name}
       onSignOut={() => dispatch({ type: "ADMIN_SIGN_OUT" })}

@@ -187,3 +187,81 @@ fieldset.tp-field legend { font-weight: 700; padding: 0 6px; }
 .admin-quick-edit summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700, #45206d); }
 .admin-quick-edit details p { margin: 10px 0 0; }
 .admin-quick-edit details .tp-actions { margin-top: 10px; }
+
+/* ============================================================
+   ADMIN PORTAL: clean, minimal layout (tp-shell--clean)
+   Light background, simple sidebar without section headings,
+   collapse button, profile at the bottom, plain bordered cards.
+   The Trainer Portal does not use this variant.
+============================================================ */
+.tp-shell--clean { background: #f7f7f9; font-size: 1rem; grid-template-columns: 272px minmax(0, 1fr); transition: grid-template-columns 0.2s ease; }
+.tp-shell--clean .tp-sidebar { gap: 14px; padding: 18px 12px 14px; background: #fff; border-right: 1px solid #ebe9ef; }
+.tp-shell--clean .tp-sidebar-brand { gap: 4px; padding: 0 8px 14px; border-bottom: 1px solid #f0eef3; }
+.tp-shell--clean .tp-sidebar-eyebrow { color: #7a7286; font-size: 0.7rem; letter-spacing: 0.08em; }
+.tp-shell--clean .tp-sidebar-brand-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tp-shell--clean .tp-sidebar-site { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 1; color: #1f1a26; text-decoration: none; }
+.tp-shell--clean .tp-sidebar-site strong { font-family: inherit; font-size: 0.92rem; font-weight: 750; color: #1f1a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-shell--clean .tp-sidebar-site svg { flex: none; width: 15px; height: 15px; color: #8b8396; }
+.tp-shell--clean .tp-sidebar-site:hover strong { color: var(--color-purple-700); }
+.tp-shell--clean .tp-sidebar-collapse { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #6f6779; cursor: pointer; }
+.tp-shell--clean .tp-sidebar-collapse:hover { background: #f3f1f6; color: var(--color-purple-700); }
+.tp-shell--clean .tp-sidebar-collapse svg { width: 18px; height: 18px; }
+.tp-shell--clean .tp-sidebar-nav { gap: 6px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.tp-shell--clean .tp-sidebar-group { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.tp-shell--clean .tp-sidebar-group + .tp-sidebar-group { padding-top: 6px; border-top: 1px solid #f0eef3; }
+.tp-shell--clean .tp-sidebar-nav a { min-height: 40px; gap: 11px; padding: 0 10px; border-radius: 8px; color: #2d2735; font-size: 0.94rem; font-weight: 500; }
+.tp-shell--clean .tp-sidebar-nav a svg { width: 18px; height: 18px; color: #7a7286; }
+.tp-shell--clean .tp-sidebar-nav a:hover { background: #f4f2f7; color: #1f1a26; }
+.tp-shell--clean .tp-sidebar-nav a[aria-current="page"] { background: var(--color-purple-100); color: var(--color-purple-700); font-weight: 650; box-shadow: none; }
+.tp-shell--clean .tp-sidebar-nav a[aria-current="page"] svg { color: var(--color-purple-600); }
+.tp-shell--clean .tp-sidebar-text { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-shell--clean .tp-sidebar-profile { display: flex; align-items: center; gap: 10px; padding: 12px 8px 0; border-top: 1px solid #f0eef3; }
+.tp-shell--clean .tp-sidebar-avatar { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--color-purple-600); color: #fff; font-size: 0.8rem; font-weight: 700; }
+.tp-shell--clean .tp-sidebar-profile-text { flex: 1; min-width: 0; }
+.tp-shell--clean .tp-sidebar-profile-text strong { display: block; font-size: 0.92rem; font-weight: 650; color: #1f1a26; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-shell--clean .tp-sidebar-signout { flex: none; margin: 0; min-height: 32px; width: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #6f6779; }
+.tp-shell--clean .tp-sidebar-signout:hover { background: #f3f1f6; color: var(--color-purple-700); }
+.tp-shell--clean .tp-sidebar-signout-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Page area: plain white cards with thin borders */
+.tp-shell--clean .tp-main { padding: 40px clamp(20px, 4vw, 48px) 72px; }
+.tp-shell--clean .tp-main > * { max-width: 1200px; }
+.tp-shell--clean .tp-main h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 2.6vw, 2.2rem); color: #1f1a26; }
+.tp-shell--clean .admin-page-subtitle { margin: 0 0 24px; color: #6f6779; font-size: 1rem; }
+.tp-shell--clean .tp-card { border: 1px solid #ebe9ef; border-radius: 12px; box-shadow: none; padding: 22px 24px; }
+.tp-shell--clean .tp-card h2 { font-size: 1.15rem; }
+.tp-shell--clean .tp-stats { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.tp-shell--clean .tp-stat { border: 1px solid #ebe9ef; border-radius: 12px; padding: 18px 20px; box-shadow: none; gap: 4px; }
+.tp-shell--clean .tp-stat span { color: #6f6779; font-size: 0.92rem; }
+.tp-shell--clean .tp-stat strong { color: #1f1a26; font-size: 1.9rem; line-height: 1.1; }
+
+/* Collapsed sidebar: icons only */
+.tp-shell--clean.is-collapsed { grid-template-columns: 72px minmax(0, 1fr); }
+.tp-shell--clean.is-collapsed .tp-sidebar { padding-inline: 10px; }
+.tp-shell--clean.is-collapsed .tp-sidebar-eyebrow,
+.tp-shell--clean.is-collapsed .tp-sidebar-site,
+.tp-shell--clean.is-collapsed .tp-sidebar-text,
+.tp-shell--clean.is-collapsed .tp-sidebar-profile-text { display: none; }
+.tp-shell--clean.is-collapsed .tp-sidebar-brand { padding-inline: 0; }
+.tp-shell--clean.is-collapsed .tp-sidebar-brand-row { justify-content: center; }
+.tp-shell--clean.is-collapsed .tp-sidebar-collapse svg { transform: scaleX(-1); }
+.tp-shell--clean.is-collapsed .tp-sidebar-nav a { justify-content: center; padding: 0; position: relative; }
+.tp-shell--clean.is-collapsed .tp-menu-count { position: absolute; top: 4px; right: 6px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 0.7rem; line-height: 18px; }
+.tp-shell--clean.is-collapsed .tp-sidebar-profile { flex-direction: column; padding-inline: 0; }
+
+@media (prefers-reduced-motion: reduce) { .tp-shell--clean { transition: none; } }
+
+/* Tablets and phones: keep the top-bar menu; no collapsing */
+@media (max-width: 900px) {
+  .tp-shell--clean, .tp-shell--clean.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .tp-shell--clean .tp-sidebar-collapse { display: none; }
+  .tp-shell--clean.is-collapsed .tp-sidebar-eyebrow,
+  .tp-shell--clean.is-collapsed .tp-sidebar-site,
+  .tp-shell--clean.is-collapsed .tp-sidebar-text { display: revert; }
+  .tp-shell--clean.is-collapsed .tp-sidebar-site { display: inline-flex; }
+  .tp-shell--clean.is-collapsed .tp-sidebar-nav a { justify-content: flex-start; padding: 0 10px; }
+  .tp-shell--clean .tp-sidebar-group + .tp-sidebar-group { padding-top: 0; border-top: 0; }
+  .tp-shell--clean .tp-sidebar-profile { padding: 0; border-top: 0; }
+  .tp-shell--clean .tp-sidebar-profile-text { display: none; }
+  .tp-shell--clean .tp-main { padding: 24px 16px 56px; }
+}

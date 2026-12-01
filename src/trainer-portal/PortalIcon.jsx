@@ -16,6 +16,8 @@ const PATHS = {
   reports: <><path d="M4 20h16" /><rect x="6" y="11" width="3" height="6" rx="0.8" /><rect x="10.5" y="7" width="3" height="10" rx="0.8" /><rect x="15" y="4" width="3" height="13" rx="0.8" /></>,
   volunteers: <><path d="M12 20s-7-4.3-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.7 12 20 12 20Z" /></>,
   mail: <><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="m4 7 8 6 8-6" /></>,
+  external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
+  sidebar: <><rect x="3.5" y="4" width="17" height="16" rx="2" /><path d="M9.5 4v16M14 10l-2 2 2 2" /></>,
   signout: <><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="M15 16l4-4-4-4M19 12H9" /></>,
 };
 
