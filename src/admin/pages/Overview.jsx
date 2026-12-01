@@ -85,6 +85,7 @@ export default function Overview() {
   return (
     <>
       <h1>Overview</h1>
+      <p className="admin-page-subtitle">RCBC Alzheimer's Care Project · Dementia Care Connect</p>
 
       {/* Common jobs, one click away */}
       <nav className="tp-actions admin-quick-actions" aria-label="Quick actions">
