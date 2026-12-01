@@ -33,6 +33,17 @@ export function eventPriceLabel(event,labels={}){
  const mode=event.mode==='Physical'?' · '+(labels.physical||'In person'):event.mode==='Online'?' · '+(labels.online||'Online'):'';
  return (settings.paid?(labels.paid||'Paid'):(labels.free||'Free'))+mode+(settings.paid&&settings.fee?' · '+settings.fee:'');
 }
+// True once an activity is over: its end time, or its start plus the planned
+// hours (12 hours when none are recorded). Used so past events stop showing
+// as "Upcoming" even before anyone records the completion in the portal.
+export function activityHasEnded(activity,now=Date.now()){
+ const end=Date.parse(activity.ends_at||activity.endDate||'');
+ if(Number.isFinite(end))return end<=now;
+ const start=Date.parse(activity.starts_at||activity.rawDate||'');
+ if(!Number.isFinite(start))return false;
+ const hours=Number(activity.planned_hours??activity.plannedHours);
+ return start+(hours>0?hours:12)*3600000<=now;
+}
 export function registrationAvailability(activity,settings,now=Date.now()){
  if(activity.cancelled_at)return 'This event is cancelled.';
  if(activity.postponed_at)return 'This event is postponed. Registration will reopen after the event is rescheduled.';
