@@ -93,16 +93,16 @@ function ContributionActions({ activity, trainer, dispatch }) {
 export default function Contribution() {
   const { state, dispatch } = useTrainer();
   const [year, setYear] = useState(String(new Date().getFullYear()));
-  const [filters, setFilters] = useState({location: '', type: '', organiser: ''});
+  const [query, setQuery] = useState('');
+  const years = [...new Set([year, ...state.activities.map(a => (a.completion.actualStart || a.date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))])].sort().reverse();
   const rows = state.activities.filter(a =>
     (a.completion.actualStart || a.date)?.slice(0, 4) === year &&
-    (!filters.location || a.city === filters.location) &&
-    (!filters.type || a.type === filters.type) &&
-    (!filters.organiser || a.organiserKind === filters.organiser) &&
     !a.cancelledAt && !a.postponedAt
   );
   const verified = rows.filter(a => a.completion.status === 'verified');
   const people = rows.flatMap(a => (a.trainers || []).map(t => ({...t, activity: a})));
+  const search = query.trim().toLowerCase();
+  const shownPeople = search ? people.filter(t => String(t.name || '').toLowerCase().includes(search)) : people;
   const verifiedPeople = people.filter(t => t.activity.completion.status === 'verified' && t.contributionStatus === 'verified');
   const totals = [
     ['Active trainers', new Set(verifiedPeople.filter(t => Number(t.hours) > 0).map(t => t.trainerId)).size],
@@ -116,36 +116,27 @@ export default function Contribution() {
     <>
       <h1>Trainer contributions and annual reports</h1>
       <section className="tp-card" aria-label="Annual report">
-        <div className="tp-form-grid">
-          <label className="tp-field">Reporting year
-            <input type="number" min="2000" max="2200" value={year} onChange={e => setYear(e.target.value)} />
-          </label>
-          {[['location','Location','city'], ['type','Activity type','type'], ['organiser','Organiser','organiserKind']].map(([key,label,field]) => (
-            <label className="tp-field" key={key}>{label}
-              <select value={filters[key]} onChange={e => setFilters({...filters,[key]:e.target.value})}>
-                <option value="">All</option>
-                {[...new Set(state.activities.map(a => a[field]).filter(Boolean))].sort().map(value => <option key={value}>{value}</option>)}
-              </select>
-            </label>
-          ))}
-        </div>
         <dl className="tp-stats">
           {totals.map(([label, value]) => <div key={label} className="tp-stat"><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
         <p>Participant totals count each activity’s attendance once. Trainer hours count only after both the activity and the individual hours have been verified.</p>
-        <div className="tp-actions">
-          {/^\d{4}$/.test(year) && Number(year) >= 2000 && Number(year) <= 2200
-            ? <a className="tp-btn" href={'/api/admin/education-reports?' + new URLSearchParams({year,...filters})}>Download annual Excel report</a>
-            : <p>Enter a reporting year between 2000 and 2200 to download the report.</p>}
+        <div className="tp-actions contribution-report-actions">
+          <label className="contribution-year">Year
+            <select value={year} onChange={e => setYear(e.target.value)}>{years.map(y => <option key={y}>{y}</option>)}</select>
+          </label>
+          <a className="tp-btn" href={'/api/admin/education-reports?' + new URLSearchParams({year})}>Download annual Excel report</a>
           <button type="button" className="tp-btn tp-btn-ghost" disabled={!verifiedPeople.length} onClick={() => downloadContributionCsv(year, verifiedPeople)}>Download trainer hours (CSV)</button>
         </div>
       </section>
       <h2>Review trainer hours</h2>
+      <label className="tp-field contribution-search">Search for a trainer
+        <input type="search" value={query} placeholder="Type a trainer's name" onChange={e => setQuery(e.target.value)} />
+      </label>
       <div className="tp-table-wrap" role="region" aria-label="Trainer hours review" tabIndex={0}>
         <table className="tp-table tp-contribution-table">
           <thead><tr><th>Activity</th><th>Trainer / topic / role</th><th>Hours</th><th>Review</th></tr></thead>
           <tbody>
-            {people.map(trainer => {
+            {shownPeople.map(trainer => {
               const activity = trainer.activity;
               const date = activity.completion.actualStart || activity.date;
               return (
@@ -158,7 +149,7 @@ export default function Contribution() {
                 </tr>
               );
             })}
-            {!people.length && <tr><td colSpan="4">No contributions match these filters.</td></tr>}
+            {!shownPeople.length && <tr><td colSpan="4">{search ? `No trainer named “${query.trim()}” has contributions in ${year}.` : `No trainer contributions recorded for ${year}.`}</td></tr>}
           </tbody>
         </table>
       </div>

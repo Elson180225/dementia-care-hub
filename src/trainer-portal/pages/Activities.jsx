@@ -357,6 +357,8 @@ export default function Activities({
         </div>
 
         <form className="tp-card" noValidate onBlur={checkField} onSubmit={(e) => e.preventDefault()}>
+          {/* Clean layout: label-left rows in two columns, grouped into sections. */}
+          <section className="rec-section"><h2>Basic info</h2><div className="rec-grid">
           {input("title", "Title", { example: "Enter the activity name. Example: Dementia Care Skill Course (Family).", placeholder: "e.g. Dementia Care Skill Course (Family)" })}
           {input("date", "Date & time", { type: "datetime-local", example: "Enter when the activity is scheduled to start, in Malaysia time (UTC+8)." })}
 
@@ -404,6 +406,8 @@ export default function Activities({
             hint: "Specifies who this programme is designed for. Displayed on public event cards, details modal, and calendar.",
           })}
 
+          </div></section>
+          <section className="rec-section"><h2>Description</h2>
           <Field id="description" label="What participants will learn" example="Summarise the topics covered and what attendees will learn or practise." error={errors.description}>
             <textarea
               id="description"
@@ -417,6 +421,8 @@ export default function Activities({
             />
           </Field>
 
+          </section>
+          <section className="rec-section"><h2>Programme &amp; registration</h2><div className="rec-grid">
           {admin&&<label className="tp-field">Physical Education programme (optional)<select disabled={Boolean(programmeId)} value={editing.values.programmeId||''} onChange={e=>setEditing({...editing,values:{...editing.values,programmeId:e.target.value}})}><option value="">Standalone event — no programme</option>{programmes.map(p=><option key={p.id} value={p.id} disabled={!teachingPermission(p,editing.values)}>{p.code||p.title} — {p.title}</option>)}</select><small>Link this dated intake to a programme so visitors can register from its overview page.</small></label>}
           {admin&&<fieldset className="tp-field"><legend>Registration</legend><label htmlFor="registrationType">Registration fee (required)</label><select id="registrationType" value={editing.values.registrationType||''} aria-invalid={!!errors.registrationType} onChange={e=>setEditing({...editing,values:{...editing.values,registrationType:e.target.value,...(e.target.value==='free'?{registrationFee:'',paymentInstructions:''}:{})}})}><option value="">Choose Free or Paid</option><option value="free">Free — no payment required</option><option value="paid">Paid — payment required</option></select>{errors.registrationType&&<p className="tp-error">{errors.registrationType}</p>}{editing.values.registrationType==='paid'?<><label>Fee description<input maxLength={100} value={editing.values.registrationFee||''} onChange={e=>setEditing({...editing,values:{...editing.values,registrationFee:e.target.value}})}/></label><label>Payment instructions<textarea maxLength={4000} value={editing.values.paymentInstructions||''} onChange={e=>setEditing({...editing,values:{...editing.values,paymentInstructions:e.target.value}})}/></label></>:<p>{editing.values.registrationType==='free'?'Free — no payment required, for either online or physical delivery.':'Choose whether participants need to pay.'}</p>}<label>Registration method<select value={editing.values.registrationMethod||'closed'} onChange={e=>setEditing({...editing,values:{...editing.values,registrationMethod:e.target.value}})}><option value="closed">Registration closed</option><option value="both">Website and Google Form</option><option value="google">Google Form</option><option value="website">Website registration</option></select></label>{['google','both'].includes(editing.values.registrationMethod)&&<label>Google Form link (required) — include a required WhatsApp number and optional questions / notes<input type="url" value={editing.values.registrationGoogleUrl||''} onChange={e=>setEditing({...editing,values:{...editing.values,registrationGoogleUrl:e.target.value}})}/></label>}{['website','both'].includes(editing.values.registrationMethod)&&<><p>Visitors register directly on the website. No external link or account is required.</p><p>A WhatsApp phone number is required. Optional questions / notes are always available.</p></>}<label>General registration instructions (optional)<textarea maxLength={4000} value={editing.values.registrationInstructions||''} onChange={e=>setEditing({...editing,values:{...editing.values,registrationInstructions:e.target.value}})}/></label><small>Changing the registration method affects new submissions only. Existing participant records are preserved. Paid bookings require RCBC payment verification.</small></fieldset>}
           {!admin&&input("registrationLink", "External registration link (optional)", {
@@ -428,6 +434,7 @@ export default function Activities({
           {input("teachingModule","Teaching module (when restricted)",{hint:"Use the module name recorded in the assigned trainer’s approved teaching permissions."})}
           {input("plannedHours", "Net planned hours (excluding breaks)", { example: "Enter the planned session length in hours after subtracting breaks. Example: 2.5.", type: "number", min: "0", step: "0.5" })}
 
+          </div></section>
           <fieldset className="tp-field">
             <legend>Assigned Activity Trainers</legend>
             <p style={{ margin: "0.25rem 0 0.75rem", fontSize: "0.9rem", color: "var(--color-purple-600)" }}>
