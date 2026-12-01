@@ -12,6 +12,19 @@ import { qaFolderCatalog, qaFolders } from "../../../shared/qa-folder-catalog.js
 import EmailInventory from '../EmailInventory';
 import SubscriberAudience from '../SubscriberAudience';
 
+// Fields always shown in "Basic info" (besides required ones); the rest of the
+// optional fields are folded under "More options" to keep forms short.
+const KEY_FIELDS = {
+  learning_resources: ["title", "resource_type", "activity_id", "qa_folder", "url", "language"],
+  directory_services: ["organisation_id", "category", "service_type", "city", "group_type"],
+  organisations: ["name", "category", "city", "phone", "email"],
+  dcs_certificates: ["programme", "status"],
+  enquiries: ["status", "admin_comment"],
+  faqs: ["category"],
+};
+// Longer text shown in its own "Details" section.
+const DESCRIPTION_FIELDS = ["description", "body", "answer", "address"];
+
 const CAREGIVER_SECTIONS = Object.fromEntries([['home-safety','Home Safety'],['daily-care','Daily Care'],['communication','Communication'],['behaviour','Changes in Behaviour'],['activities','Activities at Home']].map(([id,title])=>['caregiver-guidance-'+id,title]).concat(['Caregiver Stress','Caregiver Burden','Emotional Wellbeing','Resilience','How Am I Coping','Rest and Support'].map((title,i)=>['caregiver-wellbeing-'+(i+1),title]),['Understanding Dementia as a Family','Family Communication','Shared Caregiving','Primary Caregiver','Family Care Planning','Family Relationships'].map((title,i)=>['caregiver-family-'+(i+1),title])));
 const ABOUT_SECTIONS = { overview: 'About the project', mission: 'Mission and vision', objectives: 'Objectives', 'phase-1': 'Phase 1', 'phase-2': 'Phase 2', organiser: 'Organiser', partner: 'Partner roles', advisors: 'Advisors', supported: 'Supporting organisations', acknowledgements: 'Our thanks' };
 const ADVANCE_PLANNING = {
@@ -308,29 +321,23 @@ export default function Records({ module = 'website' }) {
   if (editing) {
     const v = editing.values;
     const set = (name, value) => setEditing({ ...editing, values: { ...v, [name]: value } });
-    return (
-      <>
-        <h1>{editing.id ? `Edit ${config.label.toLowerCase()}` : `Add ${config.label.toLowerCase()}`}</h1>
-        {kind === 'enquiries' && (() => { const row = rows.find(r => r.id === editing.id); return row && <article className="tp-card"><h2>Visitor message</h2><p>{row.name} · <a href={`mailto:${row.email}`}>{row.email}</a></p><p>{row.type}</p><p style={{whiteSpace:'pre-wrap'}}>{row.message}</p><p>Received: {fmt(row.received_at)}</p></article>; })()}
-        {kind === 'content_pages' && <p>RCBC supplies and approves About text. Save as unpublished until approved, then record the approver, source and review date before publishing.</p>}
-        {kind === 'learning_resources' && <p>Link each item to its original webinar or event. For Q&amp;A stored under <code>src/assets/Grouped_Q&amp;A</code>, choose the matching folder below. You can also upload a PDF or image instead of using an external link.</p>}
-        <form className="tp-card" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
-          {config.fields.map(([name, label, type, required]) => {
-            const id = `rec-${name}`;
-            const mandatory = required ||
+    const isMandatory = (name, required) => Boolean(required ||
               (kind === 'subscribers' && name === 'country' && (!editing.id || Boolean(rows.find(row => row.id === editing.id)?.country))) ||
               (name === 'admin_comment' && kind === 'enquiries' && v.status !== 'new') ||
               (name === 'last_reviewed_at' && (v.review_status === 'current' || v.publication_status === 'published')) ||
               (name === 'source' && v.publication_status === 'published') ||
               (name === 'reviewer' && kind === 'content_pages' && /^(about|caregiver)-/.test(v.slug || '') && v.publication_status === 'published') ||
               (name === 'copyright_permission' && kind === 'learning_resources' && v.publication_status === 'published') ||
-              (name === 'url' && kind === 'learning_resources' && v.publication_status === 'published' && !(v.resource_type === 'Q&A' && v.qa_folder));
+              (name === 'url' && kind === 'learning_resources' && v.publication_status === 'published' && !(v.resource_type === 'Q&A' && v.qa_folder)));
+    const renderOne = ([name, label, type, required]) => {
+            const id = `rec-${name}`;
+            const mandatory = isMandatory(name, required);
             const common = {
               id, value: v[name], onChange: (e) => set(name, e.target.value),
               required: Boolean(mandatory),
               "aria-invalid": Boolean(errors[name]), "aria-describedby": describe(id, errors[name]),
             };
-            const text = label + (mandatory ? "" : " (optional)");
+            const text = label;
             if(kind==='learning_resources'&&name==='activity_id')return <Field key={name} id={id} label="Original activity" example="Choose the webinar or event this resource came from." required={v.publication_status==='published'} error={errors[name]}><select {...common} onChange={e=>{const activityId=e.target.value;const match=qaFolderCatalog.find(row=>row.activityId===activityId);set('activity_id',activityId);if(match?.folder&&!v.qa_folder)set('qa_folder',match.folder);}}><option value="">Choose the original activity</option>{state.activities.map(a=><option key={a.id} value={a.id}>{a.title} — {a.date.slice(0,10)} ({a.content_approval_status||'pending'} publication review)</option>)}</select></Field>;
             if(kind==='learning_resources'&&name==='qa_folder')return <Field key={name} id={id} label="Grouped Q&A folder" example="Choose the folder that contains the Q&A images for this activity. Leave it blank if there are no bundled images." error={errors[name]}><select {...common}><option value="">No bundled Q&amp;A images</option>{qaFolders.map(folder=><option key={folder} value={folder}>{folder}</option>)}</select><p className="tp-note">Displayed from <code>Grouped_Q&amp;A/{v.qa_folder || '…'}</code> on the public site when published.</p></Field>;
             if(kind==='learning_resources'&&name==='url')return <div key={name}><UploadField kind="document" label="Upload resource file" value={v[name] || ''} onChange={(val)=>set(name,val)} disabled={busy} help="Upload a PDF, slide image, or poster file for this learning resource."/><Field id={id} label="Or paste an HTTPS resource link" example="Paste the full HTTPS link to the resource if it is hosted elsewhere." required={Boolean(mandatory)} error={errors[name]}><input type="url" {...common} /></Field></div>;
@@ -353,7 +360,39 @@ export default function Records({ module = 'website' }) {
                 )}
               </Field>
             );
-          })}
+    };
+    return (
+      <>
+        <h1>{editing.id ? `Edit ${config.label.toLowerCase()}` : `Add ${config.label.toLowerCase()}`}</h1>
+        {kind === 'enquiries' && (() => { const row = rows.find(r => r.id === editing.id); return row && <article className="tp-card"><h2>Visitor message</h2><p>{row.name} · <a href={`mailto:${row.email}`}>{row.email}</a></p><p>{row.type}</p><p style={{whiteSpace:'pre-wrap'}}>{row.message}</p><p>Received: {fmt(row.received_at)}</p></article>; })()}
+        {kind === 'content_pages' && <p>RCBC supplies and approves About text. Save as unpublished until approved, then record the approver, source and review date before publishing.</p>}
+        {kind === 'learning_resources' && <p>Link each item to the webinar or event it came from. For Q&amp;A images, choose the matching folder. You can also upload a PDF or image instead of pasting a link.</p>}
+        <form className="tp-card" noValidate onSubmit={(e) => { e.preventDefault(); save(); }}>
+          {(() => {
+            // Clean layout: key and required fields first, then the longer text,
+            // and everything optional folded away under "More options".
+            const visible = config.fields.filter(([name, , type, required]) =>
+              isMandatory(name, required) || (KEY_FIELDS[kind] || []).includes(name) || name === "publication_status" || (type === "textarea" && DESCRIPTION_FIELDS.includes(name)) || type === "checkbox");
+            const basic = visible.filter(([name, , type]) => !(type === "textarea" && DESCRIPTION_FIELDS.includes(name)));
+            const description = visible.filter(([name, , type]) => type === "textarea" && DESCRIPTION_FIELDS.includes(name));
+            const more = config.fields.filter(field => !visible.includes(field));
+            const cell = field => {
+              const [name, , type] = field;
+              const wide = type === "textarea" || type === "array" || type === "checkbox" || (kind === "learning_resources" && name === "url");
+              return <div key={field[0]} className={"rec-cell" + (wide ? " is-wide" : "")}>{renderOne(field)}</div>;
+            };
+            const moreHasError = more.some(([name]) => errors[name]);
+            const defaults = toForm(config);
+            const filled = more.filter(([name]) => JSON.stringify(v[name] ?? "") !== JSON.stringify(defaults[name] ?? "")).length;
+            return <>
+              <section className="rec-section"><h2>Basic info</h2><div className="rec-grid">{basic.map(cell)}</div></section>
+              {description.length > 0 && <section className="rec-section"><h2>Details</h2><div className="rec-grid">{description.map(cell)}</div></section>}
+              {more.length > 0 && <details className="rec-section rec-more" open={moreHasError || undefined}>
+                <summary>More options{filled ? ` (${filled} filled in)` : ""}</summary>
+                <div className="rec-grid">{more.map(cell)}</div>
+              </details>}
+            </>;
+          })()}
           {kind === 'content_pages' && <aside className="tp-card"><h2>Text preview</h2><h3>{v.title || 'Page title'}</h3><p style={{whiteSpace:'pre-wrap'}}>{v.body || 'Your text will appear here.'}</p></aside>}
           <div className="tp-actions">
             <button className="tp-btn" disabled={busy}>{busy ? "Saving..." : "Save"}</button>

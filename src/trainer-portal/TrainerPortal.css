@@ -265,3 +265,26 @@ fieldset.tp-field legend { font-weight: 700; padding: 0 6px; }
   .tp-shell--clean .tp-sidebar-profile-text { display: none; }
   .tp-shell--clean .tp-main { padding: 24px 16px 56px; }
 }
+
+/* Admin record forms (Content & Resources, Directory, Enquiries):
+   clean sections with label-left rows in two columns on wide screens. */
+.rec-section { margin: 0 0 26px; }
+.rec-section > h2, .rec-more > summary { margin: 0 0 14px; padding-bottom: 8px; border-bottom: 1px solid #eeebf2; font-size: 1.05rem; }
+.rec-more > summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700); list-style-position: inside; }
+.rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; }
+.rec-cell { min-width: 0; }
+.rec-cell.is-wide { grid-column: 1 / -1; }
+.rec-grid .field-label-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.rec-grid .tp-field { margin: 0; grid-template-columns: 175px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 4px; }
+.rec-grid .tp-field > .field-label-row { grid-column: 1; }
+.rec-grid .tp-field > :not(.field-label-row) { grid-column: 2; }
+.rec-grid .rec-cell.is-wide .tp-field { grid-template-columns: minmax(0, 1fr); }
+.rec-grid .rec-cell.is-wide .tp-field > * { grid-column: 1; }
+.rec-grid .tp-field label { font-weight: 600; font-size: .95rem; }
+.rec-grid .tp-field :is(input, select) { min-height: 40px; padding: 8px 12px; }
+.rec-grid .tp-field input[type="checkbox"] { min-height: 0; width: 18px; height: 18px; justify-self: start; }
+@media (max-width: 900px) {
+  .rec-grid { grid-template-columns: minmax(0, 1fr); }
+  .rec-grid .tp-field { grid-template-columns: minmax(0, 1fr); }
+  .rec-grid .tp-field > * { grid-column: 1 !important; }
+}
