@@ -2087,7 +2087,8 @@ function EventsSection() {
 
               {/* Action Buttons Bar */}
               <div className="calendar-quick-actions">
-                <button
+                {/* Only shown once RCBC adds a full calendar poster for this roadmap. */}
+                {currentRoadmap.poster && <button
                   type="button"
                   className="calendar-primary-btn"
                   onClick={() =>
@@ -2101,7 +2102,7 @@ function EventsSection() {
                   }
                 >
                   <span className="btn-icon">🔍</span><Trans id="fullCalendar"> Inspect Full Calendar Poster ↗
-                </Trans></button>
+                </Trans></button>}
                 <a href="#event-finder" className="calendar-secondary-btn">
                   <span className="btn-icon">↓</span> {ev.browseSchedule || "Browse Event Schedule Below"}
                 </a>
