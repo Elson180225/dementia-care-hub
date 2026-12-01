@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api, useTrainer } from "../../trainer-portal/TrainerContext";
 import UploadField from "../../trainer-portal/UploadField";
 import { Field, describe } from "../../trainer-portal/ui";
@@ -211,6 +211,7 @@ export default function Records({ module = 'website' }) {
   const { title, kinds } = modules[module];
   const {state} = useTrainer();
   const {search} = useLocation();
+  const navigate = useNavigate();
   const requestedKind = new URLSearchParams(search).get('kind');
   const [kind, setKind] = useState(() => kinds.includes(requestedKind) ? requestedKind : kinds[0]);
   const [filters, setFilters] = useState({});
@@ -428,12 +429,12 @@ export default function Records({ module = 'website' }) {
         {!loading && rows.map((r) => (
           <li key={r.id} className="tp-card">
             <h2>{r[config.title] || "(untitled)"}</h2>
-            {r.category && <p className="tp-dev">{r.organisation_name ? `${r.organisation_name} ? ` : ''}{r.category}</p>}
+            {r.category && <p className="tp-dev">{r.organisation_name ? `${r.organisation_name} · ` : ''}{r.category}</p>}
             {kind === 'subscribers' && <>
               <p>{r.email}</p>
               <p>{[r.country || 'Country not recorded', r.state, r.city].filter(Boolean).join(' · ')}</p>
-              <p>{r.unsubscribed_at ? `Unsubscribed ${fmt(r.unsubscribed_at)}` : 'Active'} ? Subscribed {fmt(r.consent_at)}</p>
-              <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} ? {r.consent_version}</p>
+              <p>{r.unsubscribed_at ? `Unsubscribed ${fmt(r.unsubscribed_at)}` : 'Active'} · Subscribed {fmt(r.consent_at)}</p>
+              <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} · {r.consent_version}</p>
             </>}
             {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.admin_comment && <p>Latest note: {r.admin_comment}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
             {reviewed ? (
@@ -458,6 +459,16 @@ export default function Records({ module = 'website' }) {
                 onClick={() => { setErrors({}); setEditing({ id: r.id, values: toForm(config, r) }); }}>
                 {kind === "enquiries" ? "Record follow-up" : "Edit / correct"}
               </button>
+              {kind === "dcs_certificates" && (r.status === "valid"
+                ? <button className="tp-btn tp-btn-ghost" disabled={busy} title="Copy this certificate into the DCS Training & Certification Registry"
+                    onClick={() => navigate("/admin/dcs-registry?tab=advanced", { state: { legacyCertificate: {
+                      id: r.id, certificate_ref: r.certificate_ref, recipient_name: r.recipient_name, programme: r.programme,
+                      training_location: r.training_location || "", activity_id: r.activity_id || "",
+                      completion_date: String(r.completion_date || "").slice(0, 10),
+                    } } })}>
+                    Copy to registry
+                  </button>
+                : <span className="tp-chip tp-chip-grey">Revoked certificates can't be copied</span>)}
               {reviewed && r.review_status !== "archived" && (
                 <>
                   <button className="tp-btn tp-btn-ghost" disabled={busy}
