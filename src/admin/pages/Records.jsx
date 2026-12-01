@@ -50,7 +50,6 @@ const WHERE_SHOWN = {
   dcs_certificates: { text: "Not shown on the public website. This is the older certificate list; use Copy to registry to make a certificate searchable and verifiable in the DCS Training & Certification Registry." },
   organisations: { text: "Contact details shared by all of this organisation's services. They appear with each published service on Support Services, Support Groups and the Resource Finder.", link: "/find-help/resource-finder" },
   directory_services: { text: "Find Help & Support → Support Services, Support Groups (for support-group services) and the Resource Finder, once Published and linked to an organisation.", link: "/find-help/support-services" },
-  enquiries: { text: "Private. Messages sent through the Contact Us page; never shown on the website." },
 };
 // Longer text shown in its own "Details" section.
 const DESCRIPTION_FIELDS = ["description", "body", "answer", "address"];

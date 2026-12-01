@@ -10,7 +10,7 @@ export const STATUS_LABEL = {
 };
 
 export const COMPLETION_LABEL = {
-  none: "Not completed yet",
+  none: "Held – details not recorded yet",
   draft: "Draft",
   submitted: "Sent – waiting for RCBC to check",
   verified: "Checked by RCBC",

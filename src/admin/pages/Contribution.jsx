@@ -81,7 +81,7 @@ function ContributionActions({ activity, trainer, dispatch }) {
                 Record confirmation received outside the portal
               </button>}
               {status === 'confirmed' && <button className="tp-btn" disabled={saving} onClick={() => submit('verified')}>Verify hours</button>}
-              {['confirmed', 'verified'].includes(status) && <button className="tp-btn tp-btn-ghost" disabled={saving} onClick={() => setAction('returned')}>
+              {status === 'confirmed' && <button className="tp-btn tp-btn-ghost" disabled={saving} onClick={() => setAction('returned')}>
                 Request correction
               </button>}
             </div>
