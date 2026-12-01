@@ -8,7 +8,6 @@ import { serviceCategories } from '../../../shared/directory.js';
 import { recordTypes } from "../../../shared/admin-records.js";
 import { qaFolderCatalog, qaFolders } from "../../../shared/qa-folder-catalog.js";
 import EmailInventory from '../EmailInventory';
-import SubscriberAudience from '../SubscriberAudience';
 import EnquiryReply from '../EnquiryReply';
 
 // Fields always shown in "Basic info" (besides required ones); the rest of the
@@ -512,7 +511,7 @@ export default function Records({ module = 'website' }) {
 
       {module !== 'website' && !['enquiries', 'subscribers'].includes(kind) && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
         onReset={() => { applyFilters({}); setFilterReset(current => current + 1); }} />}
-      {kind === 'subscribers' && <SubscriberAudience />}
+      {kind === 'subscribers' && <p className="rec-where">New sign-ups are added to Brevo automatically, and people who unsubscribe are removed. Write and send newsletters in Brevo.</p>}
       {notice && <p className="tp-note" role="status">{notice}</p>}
       {loading && <p role="status">Loading records…</p>}
 
@@ -526,6 +525,7 @@ export default function Records({ module = 'website' }) {
               <p>{[r.country || 'Country not recorded', r.state, r.city].filter(Boolean).join(' · ')}</p>
               <p>{r.unsubscribed_at ? `Unsubscribed ${fmt(r.unsubscribed_at)}` : 'Active'} · Subscribed {fmt(r.consent_at)}</p>
               <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} · {r.consent_version}</p>
+              <p>Brevo: {r.brevo_status === 'synced' ? (r.unsubscribed_at ? 'removed from the email list' : 'on the email list') : r.brevo_status === 'failed' ? `could not be updated (${r.brevo_error || 'see Brevo'})` : 'waiting to update'}</p>
             </>}
             {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.replies_sent > 0 && <p>Replied by email: {r.replies_sent === 1 ? 'once' : `${r.replies_sent} times`}, last on {fmt(r.last_reply_at)}</p>}{r.admin_comment && <p>Latest note: {r.admin_comment}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
             {reviewed ? (

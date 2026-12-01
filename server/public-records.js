@@ -1,6 +1,7 @@
 import { pool } from './db.js';
 import { subscriberPool } from './subscriber-db.js';
 import { changeSubscription } from './subscriptions.js';
+import { requestSubscriberBrevoSync } from './subscriber-brevo-sync.js';
 import { contactSettings } from './contact-settings.js';
 import { body, fail } from './auth.js';
 import { isAllowedOrigin } from './origin.js';
@@ -42,5 +43,7 @@ export async function publicRecordsHandler(req,res,url,send) {
   return send(res,200,{certificate:match || null});
  }
  if(!['unsubscribe','subscribe','resubscribe'].includes(kind)) fail('Not found',404);
- return send(res,200,await changeSubscription(kind,data,subscriberPool));
+ const result=await changeSubscription(kind,data,subscriberPool);
+ requestSubscriberBrevoSync();
+ return send(res,200,result);
 }
