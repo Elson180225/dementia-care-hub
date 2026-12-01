@@ -27,26 +27,6 @@ const fieldHints={
  evidence_reference:'Optional, private. A short note or a link. Attach photos or PDFs below.',
  certificate_ref:'Exactly as printed on the certificate.',
 };
-// What each spreadsheet column means, shown on the Import tab.
-const importGuide=[
- ['participant_key','Yes','kch-2026-001','A unique ID per person. Reuse it when the same person attends another programme.'],
- ['name','Yes','Siti Aminah binti Ali','Full name as on the certificate.'],
- ['email','No','siti@example.com','Private.'],
- ['programme','Yes','DCS-Family','One of: DCS-Family, DCS-TTT, DCS-Careworker.'],
- ['intake','Yes','Batch 3',''],
- ['training_location','Yes','Kuching',''],
- ['attendance_date','Yes','2026-05-16','Year-month-day.'],
- ['activity_id','No','','Leave blank.'],
- ['organiser','Yes','RCBC',''],
- ['source_reference','Yes','Batch 3 attendance register','Private.'],
- ['assessment_reference','No','',''],
- ['evidence_reference','No','',''],
- ['status','Yes','completed','attended or completed.'],
- ['completion_date','If completed','2026-05-16',''],
- ['certificate_ref','No','DCSF-0001','Only if a certificate was issued.'],
- ['issued_at','If certificate','2026-05-20',''],
- ['issuer','If certificate','RCBC',''],
-];
 const statusLabel=s=>({attended:'Attended',completed:'Completed'})[s]||s;
 // Show text with any web links turned into clickable links (opened in a new tab).
 function LinkText({text}) {
@@ -188,13 +168,12 @@ export default function DcsRegistry() {
  {tab==='import'&&<fieldset disabled={busy} id="registry-import" className="dcs-panel"><legend>Import a spreadsheet</legend>
   <ol className="dcs-steps">
    <li>Download the template. It has the column headings only.</li>
-   <li>Fill in one row per person per programme (see the column guide).</li>
+   <li>Fill in one row per person per programme. Programme must be DCS-Family, DCS-TTT or DCS-Careworker; dates as YYYY-MM-DD.</li>
    <li>Save it as CSV UTF-8 or Excel (.xlsx), up to 500 rows.</li>
    <li>Choose the file below and check the preview.</li>
    <li>Click Import. New records stay hidden until you approve them.</li>
   </ol>
   <div className="tp-actions"><button type="button" onClick={()=>download(registryCsv([]),'dcs-registry-template.csv')}>Download template</button></div>
-  <details className="dcs-guide"><summary>Column guide</summary><div className="dcs-table"><table><thead><tr><th>Column</th><th>Required</th><th>Example</th><th>Notes</th></tr></thead><tbody>{importGuide.map(([k,required,example,note])=><tr key={k}><td><code>{k}</code><small className="dcs-muted">{fieldLabels[k]}</small></td><td>{required}</td><td>{example}</td><td>{note}</td></tr>)}</tbody></table></div></details>
   <label>Choose CSV or Excel file<input key={fileKey} type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={e=>{const f=e.target.files[0];setRows(null);setPreview(null);if(!f)return;setFileName(f.name);run(async()=>{if(f.size>1000000)throw new Error('This file is larger than 1 MB. Split it into smaller files.');const parsed=parseRegistryCsv(f.name.toLowerCase().endsWith('.xlsx')?await workbookCsv(await f.arrayBuffer()):await f.text());setRows(parsed);setPreview(await api(endpoint,{action:'preview',rows:parsed}));}).finally(()=>setFileKey(k=>k+1));}}/></label>
   {busy&&<p role="status" className="dcs-muted">Checking {fileName}…</p>}
   {error&&<p role="alert" className="dcs-error">Could not read {fileName||'the file'}: {error}</p>}
