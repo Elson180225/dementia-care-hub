@@ -1,13 +1,36 @@
+/* The page spans the full width so its heading works as a full-width light
+   banner (like other pages); the content below stays in a 1100px column. */
 .dcs-registry-page {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 3rem 1.25rem;
+  padding: 0 0 3rem;
   color: var(--color-purple-900, #352047);
 }
 
-.dcs-registry-page header {
+.dcs-registry-page > :not(header) {
+  width: min(1100px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+.dcs-registry-page > header {
+  margin-bottom: 2.5rem;
+  padding: clamp(2.5rem, 6vw, 4.5rem) max(1.25rem, calc((100% - 1100px) / 2));
+}
+
+.dcs-registry-page > header > * {
   max-width: 760px;
-  margin-bottom: 2rem;
+}
+
+/* Small label above the title, matching the other page banners */
+.dcs-registry-page > header > p:first-child {
+  margin: 0 0 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-purple-600, #5d2f91);
+}
+
+.dcs-registry-page > header h1 {
+  margin: 0 0 1rem;
 }
 
 .dcs-registry-page h1 {
