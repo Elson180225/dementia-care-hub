@@ -85,7 +85,12 @@ function Footer() {
               {currentLanguageConfig.nativeLabel}
             </button>
 
-            {/* Discreet entry for the RCBC project team; not promoted in the main navigation. */}
+            {/* Discreet entries for certified trainers and the RCBC project team;
+                not promoted in the main navigation. */}
+            <Link to="/trainer-portal" className="footer-admin-link">
+              {f.trainerAccess || "Trainer Portal"}
+            </Link>
+
             <Link to="/admin" className="footer-admin-link">
               {f.adminAccess}
             </Link>

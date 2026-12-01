@@ -33,6 +33,7 @@ import earlyDetectionPoster from "../assets/Online_webinar/Early_Detection&Monit
 import wellnessPoster from "../assets/Online_webinar/Embracing_Wellness_Aging_with_Dignity_in_Sarawak.jpg";
 import caregiverPoster from "../assets/Online_webinar/Essential_Care_Practical_Tips_for_Alzheimer's_Caregivers.jpg";
 import toothLossPoster from "../assets/Online_webinar/Is_Tooth_Loss_Really_Part_of_Getting_Older_Webinar.jpg";
+import TrainerPortalCallout from "../components/TrainerPortalCallout/TrainerPortalCallout";
 import decisionPoster from "../assets/Online_webinar/Making_the_most_Suitable_Decision.jpg";
 import womenCarePoster from "../assets/Online_webinar/Peranan_Wanita_Dalam_Penjagaan_Alzheimer(Malay).jpg";
 import awarenessPoster from "../assets/Online_webinar/Poster_Alzheimer's_Awareness_Webinar.jpg";
@@ -1401,6 +1402,8 @@ function PhysicalEducation() {
 
 
                 </div>
+
+                {activeTrack.id === "dcs-ttt" && <TrainerPortalCallout />}
               </div>
 
               {/* Right Column: Specifications & Visual Media */}
@@ -2740,6 +2743,10 @@ function CertifiedTrainers() {
           </div>
         </div>
       </section>
+
+      <div className="section-container">
+        <TrainerPortalCallout />
+      </div>
 
       {/* ======================================================
           CAROUSEL — Medical Professionals
