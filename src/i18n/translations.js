@@ -5491,3 +5491,15 @@ for (const [path, values] of Object.entries(conciseCopy)) {
     setCopyAtPath(translations[language], path, values[index]);
   });
 }
+
+// Trainer Portal pointers: footer link and the box on Certified Trainers / DCS-TTT.
+// Malay and Chinese still need RCBC approval in Admin > Translations.
+const trainerPortalCopy = {
+  en: { trainerAccess: 'Trainer Portal', callout: { title: 'Completed DCS-TTT?', text: 'Certified trainers can sign in to the Trainer Portal, or apply for access with the invitation code from RCBC.', signIn: 'Sign in', apply: 'Apply for access' } },
+  ms: { trainerAccess: 'Portal Jurulatih', callout: { title: 'Sudah menamatkan DCS-TTT?', text: 'Jurulatih yang diperakui boleh log masuk ke Portal Jurulatih, atau memohon akses dengan kod jemputan daripada RCBC.', signIn: 'Log masuk', apply: 'Mohon akses' } },
+  zh: { trainerAccess: '培训师门户', callout: { title: '已完成 DCS-TTT？', text: '获认证的培训师可登录培训师门户，或使用 RCBC 提供的邀请码申请访问权限。', signIn: '登录', apply: '申请访问' } },
+};
+for (const [language, copy] of Object.entries(trainerPortalCopy)) {
+  translations[language].footer.trainerAccess = copy.trainerAccess;
+  translations[language].trainerPortalCallout = copy.callout;
+}
