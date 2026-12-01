@@ -28,11 +28,14 @@ export default function TrainerLayout() {
 
   return (
     <PortalShell
+      variant="clean"
+      siteHref="/"
+      storageKey="dch_trainer_sidebar_collapsed"
       eyebrow="Trainer Portal"
       title="Dementia Care Connect"
       userName={state.profile.name}
       onSignOut={() => dispatch({ type: "SIGN_OUT" })}
-      groups={reviewer?[...groups,{links:[{to:'/trainer-portal/translations',label:'Translation reviews',icon:'content'}]}]:groups}
+      groups={reviewer?[...groups,{links:[{to:'/trainer-portal/translations',label:'Translation reviews',icon:'language'}]}]:groups}
     >
       <FormFeedback>{error}</FormFeedback>
       <Outlet />

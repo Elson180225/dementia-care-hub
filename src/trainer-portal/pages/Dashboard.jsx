@@ -16,6 +16,7 @@ export default function Dashboard() {
   return (
     <>
       <h1>Dashboard</h1>
+      <p className="admin-page-subtitle">Your training activities, records and profile in one place.</p>
       <div className="tp-stats">
         <div className="tp-stat"><span>Profile status</span><StatusChip status={profile.status} labels={STATUS_LABEL} /></div>
         <div className="tp-stat"><span>Waiting for RCBC review</span><strong>{pendingCount(profile, activities)}</strong></div>
