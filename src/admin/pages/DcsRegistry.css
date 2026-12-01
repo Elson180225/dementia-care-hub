@@ -36,9 +36,6 @@
 .dcs-badge.is-live { background: #e3f4ea; color: #1f6b45; }
 .dcs-count { font-weight: 600; }
 .dcs-steps { margin: .5rem 0 1rem; padding-left: 1.25rem; line-height: 1.7; }
-.dcs-guide { margin: 1rem 0; }
-.dcs-guide summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700, #45206d); }
-.dcs-guide code { font-size: .85rem; }
 .dcs-preview { margin-top: 1rem; }
 .dcs-row-ok { color: #1f6b45; font-weight: 700; }
 .dcs-row-error { color: #a21f2a; font-weight: 600; }
