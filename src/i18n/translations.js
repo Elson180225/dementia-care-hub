@@ -5227,7 +5227,7 @@ const conciseCopy = {
   'footer/desc': [
     'Dementia information, resources and support for people with dementia, carers and families.',
     'Maklumat, sumber dan sokongan demensia untuk penghidap demensia, penjaga dan keluarga.',
-    '为失智症患者、照顾者和家人提供失智症信息、资源与支持。',
+    '为失智症患者、照护者和家人提供失智症信息、资源与支持。',
   ],
   'understandDementia/healthyIntro': [
     'Explore four topics and selected RCBC webinars (pending RCBC approval). General education only, not medical advice.',
@@ -5282,17 +5282,17 @@ const conciseCopy = {
   'learnEvents/eventsSection/photo2Desc': [
     'Months later, the Sibu training still shapes how trainers teach and how carers feel supported.',
     'Beberapa bulan kemudian, latihan di Sibu masih membentuk cara jurulatih mengajar dan cara penjaga disokong.',
-    '数月过去，诗巫的培训仍在影响培训师的教学方式和照顾者获得的支持。',
+    '数月过去，诗巫的培训仍在影响培训师的教学方式和照护者获得的支持。',
   ],
   'learnEvents/eventsSection/pillar1Desc': [
     'Participants from across divisions spent three days learning and role-playing together.',
-    'Peserta dari pelbagai bahagian menghabiskan tiga hari belajar dan main peranan bersama.',
+    'Peserta dari pelbagai bahagian menghabiskan tiga hari belajar dan menjalankan lakonan peranan bersama.',
     '来自各省的学员用三天时间一起学习和进行角色扮演。',
   ],
   'learnEvents/eventsSection/pillar2Desc': [
     'What started in Sibu lives on in how trainers teach and carers feel supported.',
-    'Apa yang bermula di Sibu terus hidup dalam cara jurulatih mengajar dan penjaga disokong.',
-    '在诗巫播下的种子，延续在培训师的教学和照顾者获得的支持中。',
+    'Apa yang dimulakan di Sibu terus dirasai melalui cara jurulatih mengajar dan cara penjaga disokong.',
+    '在诗巫播下的种子，延续在培训师的教学和照护者获得的支持中。',
   ],
   'learnEvents/eventsSection/pillar3Desc': [
     'Batch 2 still shapes our work towards a dementia-friendly Sarawak.',
@@ -5326,7 +5326,7 @@ const conciseCopy = {
   ],
   'learnEvents/certifiedTrainersSection/pathwaySteps/0/desc': [
     'Learn the types of dementia, how it progresses and person-centred care (ADFM syllabus).',
-    'Pelajari jenis demensia, perkembangannya dan penjagaan berpusatkan individu (sukatan ADFM).',
+    'Pelajari jenis demensia, perkembangannya dan penjagaan berpusatkan individu (sukatan pelajaran ADFM).',
     '学习失智症的类型、病程发展和以人为本的护理（ADFM 课程大纲）。',
   ],
   'learnEvents/certifiedTrainersSection/pathwaySteps/2/desc': [
@@ -5337,12 +5337,12 @@ const conciseCopy = {
   'caregiverSupport/lead': [
     'Practical tips, resources, training and community support for families and carers.',
     'Tip praktikal, sumber, latihan dan sokongan komuniti untuk keluarga dan penjaga.',
-    '为家人和照顾者提供实用建议、资源、培训和社区支持。',
+    '为家人和照护者提供实用建议、资源、培训和社区支持。',
   ],
   'caregiverSupport/guidanceIntro': [
     'Pick a topic for ideas you can adapt to the person you support.',
     'Pilih topik untuk idea yang boleh disesuaikan dengan orang yang anda jaga.',
-    '选择一个主题，获取可根据被照顾者情况调整的建议。',
+    '选择一个主题，获取可根据被照护者情况调整的建议。',
   ],
   'caregiverSupport/guidanceDisclaimer': [
     'Everyone is different. Adapt these tips, and ask a professional when needed.',
@@ -5362,7 +5362,7 @@ const conciseCopy = {
   'caregiverSupport/partOfGroupDesc': [
     'Run a group? Contact the project team to be listed. Listings are reviewed before they go live.',
     'Mengendalikan kumpulan? Hubungi pasukan projek untuk disenaraikan. Senarai disemak sebelum dipaparkan.',
-    '您在运营支持小组吗？请联系项目团队申请列入。所有名单在发布前都会经过审核。',
+    '您负责管理支持小组吗？请联系项目团队申请列入。所有名单在发布前都会经过审核。',
   ],
   'caregiverSupport/emptyComingSoonDesc': [
     'No organisations are listed yet. Reviewed groups will appear here.',
@@ -5377,7 +5377,7 @@ const conciseCopy = {
   'aboutProject/journeySteps/0/text': [
     'Raising awareness and training carers and trainers through webinars, DCS–Family and DCS–TTT.',
     'Meningkatkan kesedaran serta melatih penjaga dan jurulatih melalui webinar, DCS–Family dan DCS–TTT.',
-    '通过网络研讨会、DCS–Family 和 DCS–TTT 提高公众认识，培训照顾者和培训师。',
+    '通过网络研讨会、DCS–Family 和 DCS–TTT 提高公众认识，培训照护者和培训师。',
   ],
   'aboutProject/journeySteps/1/text': [
     'One place to understand dementia, learn, and find support and the right people.',
@@ -5386,7 +5386,7 @@ const conciseCopy = {
   ],
   'aboutProject/advisorsRole': [
     "Guiding the project so its dementia information stays accurate and locally relevant.",
-    'Membimbing projek supaya maklumat demensia kekal tepat dan relevan dengan setempat.',
+    'Membimbing projek supaya maklumat demensia kekal tepat dan relevan dengan keperluan setempat.',
     '指导项目，确保失智症信息准确且贴近本地需要。',
   ],
   'aboutProject/supportedText': [
@@ -5436,13 +5436,13 @@ const conciseCopy = {
   ],
   'assessmentHealthcare/pathwaysDesc': [
     'Pathways can differ. Check referral and appointment needs with the provider.',
-    'Laluan boleh berbeza. Semak keperluan rujukan dan temujanji dengan penyedia.',
+    'Laluan boleh berbeza. Semak keperluan rujukan dan temu janji dengan penyedia.',
     '就医途径可能不同。请向医疗机构确认转介和预约要求。',
   ],
   'assessmentHealthcare/directoryDesc': [
     'Filter government and private providers. Call ahead to confirm services.',
     'Tapis penyedia kerajaan dan swasta. Hubungi dahulu untuk mengesahkan perkhidmatan.',
-    '筛选公立和私立医疗机构。前往前请先致电确认服务。',
+    '筛选公立和私立医疗机构。请先致电确认服务后再前往。',
   ],
   'supportServicesPage/subtitle': [
     'Find support services, day care and community providers by type and location.',
@@ -5452,16 +5452,16 @@ const conciseCopy = {
   'governmentFinancialPage/subtitle': [
     'Official government programmes and financial help for older people and carers.',
     'Program kerajaan rasmi dan bantuan kewangan untuk warga emas dan penjaga.',
-    '面向长者和照顾者的官方政府计划与经济援助。',
+    '面向长者和照护者的官方政府计划与经济援助。',
   ],
   'equipmentPracticalPage/subtitle': [
     'Aids, memory tools and mobility equipment that support safety and independence.',
-    'Alat bantuan, alat ingatan dan peralatan mobiliti yang menyokong keselamatan dan kebebasan.',
+    'Alat bantuan, alat bantu ingatan dan peralatan mobiliti yang menyokong keselamatan dan kehidupan berdikari.',
     '有助安全与自理的辅助用品、记忆工具和行动器材。',
   ],
   'resourceFinderPage/healthcareResultDesc': [
     'Prepare for an appointment, compare public and private routes, and find providers.',
-    'Bersedia untuk temujanji, bandingkan laluan awam dan swasta, dan cari penyedia.',
+    'Bersedia untuk temu janji, bandingkan laluan awam dan swasta, dan cari penyedia.',
     '准备就诊、比较公立与私立途径，并查找医疗机构。',
   ],
   'projectServices/getUpdatedIntro': [
