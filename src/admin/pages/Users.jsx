@@ -91,7 +91,8 @@ export default function Users() {
               {trainers.map((u) => (
                 <tr key={u.id}>
                   <td data-label="Name"><strong>{u.name}</strong></td>
-                  <td data-label="Email">{u.email}</td>
+                  {/* Records without a sign-in account use a reserved placeholder address. */}
+                  <td data-label="Email">{u.email?.endsWith('@unclaimed.invalid') ? <em>No account email yet</em> : u.email}</td>
                   <td data-label="Certification">{CERT_LABEL[u.certified_status] ?? 'Waiting for approval'}</td>
                   <td data-label="Assessment">{ASSESSMENT_LABEL[u.assessment_status] ?? 'Not assessed yet'}</td>
                   <td data-label="HCP">{u.healthcare_professional == null ? 'Not recorded' : u.healthcare_professional ? 'Yes' : 'No'}</td>
