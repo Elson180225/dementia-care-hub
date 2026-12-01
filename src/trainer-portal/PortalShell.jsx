@@ -2,26 +2,27 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import PortalIcon from "./PortalIcon";
 
-const COLLAPSE_KEY = "dch_admin_sidebar_collapsed";
+// Each portal remembers its own collapsed/expanded sidebar.
+const DEFAULT_COLLAPSE_KEY = "dch_admin_sidebar_collapsed";
 
 function initials(name = "") {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
 }
 
 // Shared sidebar layout for the Admin Dashboard and Trainer Portal.
-// variant="clean" (Admin Portal) gives a minimal sidebar: no section headings,
+// variant="clean" (Admin and Trainer portals) gives a minimal sidebar: no section headings,
 // a collapse button, a link to the public site and the profile at the bottom.
-export default function PortalShell({ eyebrow, title, userName, onSignOut, groups, children, variant, siteHref }) {
+export default function PortalShell({ eyebrow, title, userName, onSignOut, groups, children, variant, siteHref, storageKey = DEFAULT_COLLAPSE_KEY }) {
   const clean = variant === "clean";
   const [collapsed, setCollapsed] = useState(() => {
     if (!clean) return false;
-    try { return localStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; }
+    try { return localStorage.getItem(storageKey) === "1"; } catch { return false; }
   });
 
   useEffect(() => {
     if (!clean) return;
-    try { localStorage.setItem(COLLAPSE_KEY, collapsed ? "1" : "0"); } catch { /* private mode */ }
-  }, [clean, collapsed]);
+    try { localStorage.setItem(storageKey, collapsed ? "1" : "0"); } catch { /* private mode */ }
+  }, [clean, collapsed, storageKey]);
 
   const shellClass = ["tp-page", "tp-shell", clean && "tp-shell--clean", collapsed && "is-collapsed"].filter(Boolean).join(" ");
 
