@@ -79,7 +79,8 @@ export default function DcsRegistry() {
  function selectTab(next) {
    setTab(next);
    setParams(next==='records'?{}:{tab:next},{replace:true});
-   if(next==='add'){setShowEditor(true);if(!id&&!showEditor)setForm(blank());}
+   // Edit and + Programme fill the form before switching here, so never blank it in this step.
+   if(next==='add')setShowEditor(true);
    if(next!=='add')setShowEditor(false);
    if(next==='review'){setPage(1);setReview(null);}
  }
@@ -140,7 +141,7 @@ export default function DcsRegistry() {
   <li><strong>Public can search and verify</strong><span>Approved people appear on the public register and certificate check.</span></li>
  </ol>
  {error&&tab!=='import'&&<p ref={feedback} tabIndex={-1} role="alert" className="dcs-error">{error}</p>}{notice&&<p ref={feedback} tabIndex={-1} role="status" className="dcs-notice">{notice}</p>}
- <nav className="dcs-tabs" aria-label="Registry tasks">{Object.entries(tabLabels).map(([key,label])=><button key={key} type="button" className={tab===key?'is-active':''} aria-current={tab===key?'page':undefined} onClick={()=>selectTab(key)}>{label}</button>)}</nav>
+ <nav className="dcs-tabs" aria-label="Registry tasks">{Object.entries(tabLabels).map(([key,label])=><button key={key} type="button" className={tab===key?'is-active':''} aria-current={tab===key?'page':undefined} onClick={()=>{if(key==='add'&&!showEditor){setId(null);setVersion(null);setShowCertificate(false);setForm(blank());}selectTab(key);}}>{label}</button>)}</nav>
 
  {(tab==='records'||tab==='review')&&<fieldset disabled={busy} className="dcs-panel"><legend>{tab==='review'?'Records awaiting public approval':'Search and export'}</legend>
   {tab==='review'&&<p className="dcs-help">Only records that still need verification, consent evidence, or website approval appear here. Complete all three steps on Review before a name appears on the public register.</p>}
