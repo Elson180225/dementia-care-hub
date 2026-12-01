@@ -5,6 +5,14 @@ import {
   yearSummary,
 } from "../../trainer-portal/selectors";
 
+// Where each "due for a check" count is managed.
+const MAINTENANCE_LINKS = {
+  Directory: "/admin/directory",
+  "Learning resources": "/admin/records?kind=learning_resources",
+  "Content and FAQs": "/admin/records?kind=content_pages",
+  Enquiries: "/admin/enquiries-subscribers?kind=enquiries",
+};
+
 export default function Overview() {
   const { state } = useTrainer();
 
@@ -78,6 +86,16 @@ export default function Overview() {
     <>
       <h1>Overview</h1>
 
+      {/* Common jobs, one click away */}
+      <nav className="tp-actions admin-quick-actions" aria-label="Quick actions">
+        <Link className="tp-btn" to="/admin/review">
+          Review approvals{queue.length > 0 ? ` (${queue.length})` : ""}
+        </Link>
+        <Link className="tp-btn tp-btn-ghost" to="/admin/learn-events">Add or edit an event</Link>
+        <Link className="tp-btn tp-btn-ghost" to="/admin/enquiries-subscribers?kind=enquiries">Read enquiries</Link>
+        <Link className="tp-btn tp-btn-ghost" to="/admin/contribution">Trainer hours &amp; reports</Link>
+      </nav>
+
       {/* Needs your action */}
       <section className="tp-card" aria-labelledby="needs-action">
         <h2 id="needs-action">Needs your action</h2>
@@ -85,56 +103,58 @@ export default function Overview() {
         {nothing ? (
           <p>Nothing needs action right now.</p>
         ) : (
-          <>
-            <ul className="tp-list">
-              {Object.entries(byKind).map(([kind, count]) => (
-                <li key={kind}>
+          <ul className="tp-list">
+            {Object.entries(byKind).map(([kind, count]) => (
+              <li key={kind}>
+                <Link to="/admin/review">
                   <strong>{count}</strong> {kind.toLowerCase()}
                   {count === 1 ? "" : "s"} to review
-                </li>
-              ))}
+                </Link>
+              </li>
+            ))}
 
-              {toPublish > 0 && (
-                <li>
+            {toPublish > 0 && (
+              <li>
+                <Link to="/admin/learn-events">
                   <strong>{toPublish}</strong> approved{" "}
-                  {toPublish === 1 ? "activity" : "activities"} ready to
-                  publish (<Link to="/admin/activities">Events &amp; learning</Link>)
-                </li>
-              )}
-
-              {dueRecords > 0 && (
-                <li>
-                  <strong>{dueRecords}</strong> website{" "}
-                  {dueRecords === 1 ? "item" : "items"} due for a check (
-                  <Link to="/admin/records">Content &amp; records</Link>)
-                </li>
-              )}
-            </ul>
-
-            {queue.length > 0 && (
-              <Link className="tp-btn" to="/admin/review">
-                Go to approvals
-              </Link>
+                  {toPublish === 1 ? "activity" : "activities"} ready to publish in Education &amp; Events
+                </Link>
+              </li>
             )}
-          </>
+
+            {dueRecords > 0 && (
+              <li>
+                <a href="#due-checks">
+                  <strong>{dueRecords}</strong> website{" "}
+                  {dueRecords === 1 ? "item" : "items"} due for a check
+                </a>
+              </li>
+            )}
+          </ul>
         )}
       </section>
 
-      {/* Maintenance and follow-up */}
-      <section className="tp-card">
-        <h2>Items due for a check</h2>
+      {/* Maintenance and follow-up: each line opens the right list */}
+      <section className="tp-card" id="due-checks" aria-labelledby="due-checks-heading">
+        <h2 id="due-checks-heading">Items due for a check</h2>
 
-        <ul>
-          {maintenance.map((m) => (
-            <li key={m.kind}>
-              {m.kind}: {m.count}
-            </li>
-          ))}
-        </ul>
-
-        <Link to="/admin/records">
-          Go to content &amp; records
-        </Link>
+        {maintenance.some((m) => Number(m.count) > 0) ? (
+          <ul className="tp-list">
+            {maintenance.map((m) => (
+              <li key={m.kind}>
+                {Number(m.count) > 0 ? (
+                  <Link to={MAINTENANCE_LINKS[m.kind] || "/admin/records"}>
+                    {m.kind}: <strong>{m.count}</strong>
+                  </Link>
+                ) : (
+                  <>{m.kind}: {m.count}</>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>Everything is up to date.</p>
+        )}
       </section>
 
       {/* Yearly summary */}

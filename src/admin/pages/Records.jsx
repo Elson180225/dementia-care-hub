@@ -20,7 +20,7 @@ const ADVANCE_PLANNING = {
 };
 const enquiryStatus = value => enquiryStatuses[value] || value;
 const modules = {
-  website: { title: 'Content & records', kinds: ['learning_resources', 'faqs', 'content_pages', 'dcs_certificates'] },
+  website: { title: 'Content & Resources', kinds: ['learning_resources', 'faqs', 'content_pages', 'dcs_certificates'] },
   directory: { title: 'Directory Management', kinds: ['organisations', 'directory_services'] },
   communications: { title: 'Enquiries & Subscribers', kinds: ['enquiries', 'subscribers'] },
 };
@@ -309,7 +309,7 @@ export default function Records({ module = 'website' }) {
     const set = (name, value) => setEditing({ ...editing, values: { ...v, [name]: value } });
     return (
       <>
-        <h1>{editing.id ? `Edit ${config.label.toLowerCase()} record` : `New ${config.label.toLowerCase()} record`}</h1>
+        <h1>{editing.id ? `Edit ${config.label.toLowerCase()}` : `Add ${config.label.toLowerCase()}`}</h1>
         {kind === 'enquiries' && (() => { const row = rows.find(r => r.id === editing.id); return row && <article className="tp-card"><h2>Visitor message</h2><p>{row.name} · <a href={`mailto:${row.email}`}>{row.email}</a></p><p>{row.type}</p><p style={{whiteSpace:'pre-wrap'}}>{row.message}</p><p>Received: {fmt(row.received_at)}</p></article>; })()}
         {kind === 'content_pages' && <p>RCBC supplies and approves About text. Save as unpublished until approved, then record the approver, source and review date before publishing.</p>}
         {kind === 'learning_resources' && <p>Link each item to its original webinar or event. For Q&amp;A stored under <code>src/assets/Grouped_Q&amp;A</code>, choose the matching folder below. You can also upload a PDF or image instead of using an external link.</p>}
@@ -373,65 +373,45 @@ export default function Records({ module = 'website' }) {
       {module === 'website' && <EmailInventory />}
       {module === 'directory' && <p>Manage shared contact details in Organisations. Link each service listing to its organisation to publish it in the relevant public directory views.</p>}
       <div className="tp-toolbar">
-        <Field id="kind" label="What to update" example="Choose the type of record you want to view or edit.">
+        <Field id="kind" label="Show" example="Choose which kind of item to list and edit.">
           <select id="kind" value={kind} onChange={(e) => { setKind(e.target.value); setRows([]); setLoading(true); setFilters({}); setNotice(""); }}>
             {kinds.map((k) => <option key={k} value={k}>{recordTypes[k].label}</option>)}
           </select>
         </Field>
         {!config.readonlyCreate && (
           <button className="tp-btn" onClick={() => { setErrors({}); setEditing({ values: toForm(config) }); }}>
-            New record
+            Add item
           </button>
         )}
       </div>
-      {kind === 'content_pages' && <section className="tp-card"><h3>Caregiver Support</h3><p>Publish professionally reviewed topic content using the matching slug, source and review date.</p><div className="tp-actions">{Object.entries(CAREGIVER_SECTIONS).map(([slug,title])=><button className="tp-btn tp-btn-ghost" key={slug} onClick={()=>{setErrors({});setEditing({values:{...toForm(config),slug,title}});}}>Add {title}</button>)}</div></section>}
+      {/* Content pages: one compact "Quick edit" box instead of a stack of instruction cards. */}
+      {kind === 'content_pages' && (
+        <section className="tp-card admin-quick-edit">
+          <h2>Quick edit</h2>
+          <p>Pick the section you want to update. Only publish text that RCBC has approved.</p>
+          <div className="tp-actions">
+            <button type="button" className="tp-btn" onClick={() => {
+              const existing = rows.find(row => row.slug === ADVANCE_PLANNING.slug && row.language === "English");
+              setErrors({});
+              setEditing(existing
+                ? { id: existing.id, values: toForm(config, existing) }
+                : { values: { ...toForm(config), ...ADVANCE_PLANNING, language: "English" } });
+            }}>Edit Advance Planning</button>
+          </div>
+          <details>
+            <summary>Caregiver Support topics ({Object.keys(CAREGIVER_SECTIONS).length})</summary>
+            <p>Use professionally reviewed text with its source and review date.</p>
+            <div className="tp-actions">{Object.entries(CAREGIVER_SECTIONS).map(([slug,title])=><button type="button" className="tp-btn tp-btn-ghost" key={slug} onClick={()=>{setErrors({});setEditing({values:{...toForm(config),slug,title}});}}>{title}</button>)}</div>
+          </details>
+          <details>
+            <summary>About the Project sections ({Object.keys(ABOUT_SECTIONS).length})</summary>
+            <p>Published text replaces the matching section in the chosen language. Add partners and contributors as separate entries.</p>
+            <div className="tp-actions">{Object.entries(ABOUT_SECTIONS).map(([id,title]) => <button type="button" className="tp-btn tp-btn-ghost" key={id} onClick={() => { setErrors({}); setEditing({values:{...toForm(config),slug:`about-${id}`,title}}); }}>{title}</button>)}</div>
+          </details>
+        </section>
+      )}
       {kind === 'learning_resources' && <section className="tp-card"><h3>Caregiver resources</h3><p>Use topic caregiver-family-resource-1 through -5, or caregiver-wellbeing-resource-1 through -3. Publish only professionally approved resources with permissions.</p></section>}
-      {kind === 'content_pages' && <section className="tp-card"><h3>About the Project</h3><p>Add approved text to each section as it becomes available. Published entries replace the matching section in the selected language. Use separate entries for partners and contributors.</p><div className="tp-actions">{Object.entries(ABOUT_SECTIONS).map(([id,title]) => <button className="tp-btn tp-btn-ghost" key={id} onClick={() => { setErrors({}); setEditing({values:{...toForm(config),slug:`about-${id}`,title}}); }}>Add {title.toLowerCase()}</button>)}</div></section>}
 
-{kind === 'content_pages' && (
-  <section className="tp-card">
-    <h3>Advance Planning</h3>
-
-    <p>
-      Manage the Advance Planning information displayed
-      on the Find Help & Support page.
-      Only publish content approved by RCBC.
-    </p>
-
-    <div className="tp-actions">
-      <button
-        type="button"
-        className="tp-btn"
-        onClick={() => {
-          const existing = rows.find(
-            row =>
-              row.slug === ADVANCE_PLANNING.slug &&
-              row.language === "English"
-          );
-
-          setErrors({});
-
-          setEditing(
-            existing
-              ? {
-                  id: existing.id,
-                  values: toForm(config, existing),
-                }
-              : {
-                  values: {
-                    ...toForm(config),
-                    ...ADVANCE_PLANNING,
-                    language: "English",
-                  },
-                }
-          );
-        }}
-      >
-        Manage Advance Planning
-      </button>
-    </div>
-  </section>
-)}
 
       {module !== 'website' && <RecordFilters key={kind + filterReset} kind={kind} filters={filters} onApply={applyFilters}
         onReset={() => { applyFilters({}); setFilterReset(current => current + 1); }} />}
@@ -451,7 +431,7 @@ export default function Records({ module = 'website' }) {
             {r.category && <p className="tp-dev">{r.organisation_name ? `${r.organisation_name} ? ` : ''}{r.category}</p>}
             {kind === 'subscribers' && <>
               <p>{r.email}</p>
-              <p>{[r.country || 'Country not recorded', r.state, r.city].filter(Boolean).join(' ? ')}</p>
+              <p>{[r.country || 'Country not recorded', r.state, r.city].filter(Boolean).join(' · ')}</p>
               <p>{r.unsubscribed_at ? `Unsubscribed ${fmt(r.unsubscribed_at)}` : 'Active'} ? Subscribed {fmt(r.consent_at)}</p>
               <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} ? {r.consent_version}</p>
             </>}

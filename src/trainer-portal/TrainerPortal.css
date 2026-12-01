@@ -177,3 +177,13 @@ fieldset.tp-field legend { font-weight: 700; padding: 0 6px; }
 .tp-roadmap-table th { white-space: nowrap; }
 .tp-roadmap-table td:last-child > div { flex-wrap: wrap; }
 .tp-roadmap-table td:last-child .tp-btn { min-width: 62px; min-height: 44px !important; }
+
+/* Admin Overview quick actions */
+.admin-quick-actions { margin: 4px 0 20px; }
+.tp-main .tp-list a { color: var(--color-purple-700, #45206d); font-weight: 600; }
+
+/* Content & Resources: compact Quick edit box */
+.admin-quick-edit details { margin-top: 14px; border-top: 1px solid var(--color-neutral-200, #e5e1ea); padding-top: 12px; }
+.admin-quick-edit summary { cursor: pointer; font-weight: 700; color: var(--color-purple-700, #45206d); }
+.admin-quick-edit details p { margin: 10px 0 0; }
+.admin-quick-edit details .tp-actions { margin-top: 10px; }

@@ -1138,7 +1138,7 @@ function OnlineEducation() {
 
           {resourcesLoadError && <p className="tp-note" role="alert">{resourcesLoadError}</p>}
           {!resourcesLoadError && resourceResults.totalCount === 0 && archiveResources.length === 0 && masterResources.length === 0 && (
-            <p className="tp-note" role="status">No published learning resources yet. In admin, open Content &amp; records → Learning resources, link each Q&amp;A to its webinar, set review to current, then publish after the webinar is content-approved.</p>
+            <p className="tp-note" role="status">No published learning resources yet. In admin, open Content &amp; Resources → Learning resources, link each Q&amp;A to its webinar, set review to current, then publish after the webinar is content-approved.</p>
           )}
           {resourceResults.items.length === 0 ? (
             <ArchiveEmptyState
