@@ -25,7 +25,7 @@ export default function VolunteerManagement() {
 
   return <>
     <h1>Volunteer Resource Pool</h1>
-    <p className="vol-intro">People who offered to volunteer through Caregiver Support → Volunteer. Private: never shown on the website. Verify a DCS–Family certificate before treating someone as verified.</p>
+    <p className="vol-intro">People who offered to volunteer through Caregiver Support → Volunteer. Private: never shown on the website. Click Verified once RCBC has checked their DCS–Family certificate.</p>
     {error && <p role="alert" className="vol-error">{error}</p>}
     <section className="tp-card vol-panel">
       <div className="vol-filters">

@@ -40,8 +40,8 @@ export async function volunteersHandler(req,res,url,send){
     if(data.action==='verify'){
       // Baseline's existing certificate registry; no public consent flag is required for authorised internal review.
       const certificate=(await db.query("SELECT id FROM dcs_certificates WHERE lower(trim(recipient_name))=lower(trim($1)) AND lower(trim(certificate_ref))=lower(trim($2)) AND regexp_replace(lower(programme),'[^a-z]','','g')='dcsfamily' AND status='valid'",[row.name,row.certificate])).rows[0];
-      if(!certificate)fail('No matching valid DCS–Family certificate in the current registry. Leave pending for review.',409);
-      certificateId=certificate.id;
+      // The admin's decision marks the volunteer verified; a matching registry certificate is linked when there is one.
+      certificateId=certificate?.id||null;
     }
     const status=data.action==='verify'?'verified':data.action;
     await db.query('UPDATE volunteer_registrations SET verification_status=$2,verified_certificate_id=$3,verified_by=$4,verified_at=now(),updated_at=now() WHERE id=$1',[row.id,status,certificateId,user.id]);
