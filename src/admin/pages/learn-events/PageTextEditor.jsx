@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { headingSections } from '../../../../shared/online-headings';
 import { translations } from '../../../i18n/translations';
 import './PageTextEditor.css';
+import useBackStep from '../../../hooks/useBackStep';
 
 export default function PageTextEditor({content,onSave}) {
   const saved=content.onlineEducation?.sectionHeader || {};
   const [draft,setDraft]=useState(saved),[section,setSection]=useState('rcbc'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+  useBackStep('page-text-section', section, setSection, { empty: 'rcbc' });
   const dirty=JSON.stringify(draft)!==JSON.stringify(saved);
   useEffect(()=>{
     if(!dirty)return;

@@ -4,6 +4,7 @@ import {api,useTrainer} from '../../../trainer-portal/TrainerContext';
 import UploadField from '../../../trainer-portal/UploadField';
 import {ASSESSMENT_LABEL} from '../../../../shared/teaching-eligibility';
 import './TrainerGovernance.css';
+import useBackStep from '../../../hooks/useBackStep';
 
 const steps=[
  {title:'Personal details',hint:'Introduce the trainer'},
@@ -26,6 +27,7 @@ function formValues(p){
 export default function CertifiedTrainersAdmin({content}){
  const {state,dispatch,error,refresh}=useTrainer();
  const [editing,setEditing]=useState(null),[step,setStep]=useState(0),[query,setQuery]=useState(''),[group,setGroup]=useState('all'),[filter,setFilter]=useState('all');
+ useBackStep('trainer-view', editing, setEditing, { serialize: v => v?.id || null, restore: id => ({ id }) });
  const [archiveConfirm,setArchiveConfirm]=useState(false),[archiveReason,setArchiveReason]=useState('');
  const [busy,setBusy]=useState(false),[uploads,setUploads]=useState(0),[notice,setNotice]=useState(''),[creating,setCreating]=useState(false),[withAccount,setWithAccount]=useState(false);
  const archiveHeading=useRef(null);

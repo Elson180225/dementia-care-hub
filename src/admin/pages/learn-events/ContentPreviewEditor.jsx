@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import UploadField from '../../../trainer-portal/UploadField';
 import './ContentPreviewEditor.css';
+import useBackStep from '../../../hooks/useBackStep';
 
 const configurations={
  roadmap:{name:'Roadmap edition',sections:[['overview','Overview',[['editionLabel','Edition label',true],['title','Roadmap title',true],['theme','Theme'],['period','Period covered'],['intro','Introduction',false,'textarea']]],['milestones','Activities & milestones',[]],['image','Calendar poster',[]]]},
@@ -23,6 +24,7 @@ function media(value){
 export default function ContentPreviewEditor({kind,editing,onChange,onSave,onClose,errors={}}){
  const config=configurations[kind],v=editing.values;
  const [section,setSection]=useState(config.sections[0][0]),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState(''),[localErrors,setLocalErrors]=useState({});
+ useBackStep('preview-section', section, setSection, { empty: config.sections[0][0] });
  const [uploading,setUploading]=useState(false);
  const [initial]=useState(()=>JSON.stringify(editing));const titleRef=useRef(null);const dirty=initial!==JSON.stringify(editing);
  useEffect(()=>{titleRef.current?.focus();},[]);

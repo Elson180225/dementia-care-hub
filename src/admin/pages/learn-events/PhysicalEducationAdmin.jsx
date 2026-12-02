@@ -4,10 +4,13 @@ import Activities from "../../../trainer-portal/pages/Activities";
 import TrackEditor from './TrackEditor';
 import './PhysicalEducationAdmin.css';
 import {isPlannedProgramme,canActivateProgramme,programmeLink} from '../../../../shared/programme-intakes';
+import useBackStep from '../../../hooks/useBackStep';
 
 export default function PhysicalEducationAdmin({ content, onSave }) {
   const [selectedId,setSelectedId]=useState('');
   const [editingProg,setEditingProg]=useState(null);
+  useBackStep('physical-programme', selectedId, setSelectedId, { empty: '' });
+  useBackStep('physical-editor', editingProg, setEditingProg, { serialize: v => (v ? 1 : null) });
   const [errors,setErrors]=useState({});
   const [searchQuery,setSearchQuery]=useState('');
   const programmes=dcsProgrammeRecords(content?.physicalEducation?.programmes||[]);

@@ -3,9 +3,12 @@ import {Link} from 'react-router-dom';
 import {useTrainer} from '../../../trainer-portal/TrainerContext';
 import Activities from '../../../trainer-portal/pages/Activities';
 import PageTextEditor from './PageTextEditor';
+import useBackStep from '../../../hooks/useBackStep';
 export default function OnlineEducationAdmin({content,onSave}){
  const {state}=useTrainer();
  const [section,setSection]=useState('webinars'),[editing,setEditing]=useState(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
+ useBackStep('online-section', section, setSection, { empty: 'webinars' });
+ useBackStep('online-editor', editing, setEditing, { serialize: v => (v ? 1 : null) });
  const topics=content.onlineEducation?.upcomingTopics||[],legacy=content.onlineEducation?.approvedResources||[];
  const activities=state.activities.filter(a=>a.mode==='Online');
  async function save(e){e.preventDefault();setBusy(true);setMessage('');try{

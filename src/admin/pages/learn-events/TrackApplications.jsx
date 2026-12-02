@@ -1,9 +1,11 @@
 import {useEffect,useState} from 'react';
 import {api} from '../../../trainer-portal/TrainerContext';
 import {applicationStatuses} from '../../../../shared/track-applications';
+import useBackStep from '../../../hooks/useBackStep';
 
 export default function TrackApplications(){
  const [rows,setRows]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[query,setQuery]=useState(''),[track,setTrack]=useState(''),[status,setStatus]=useState(''),[detail,setDetail]=useState(null),[page,setPage]=useState(1);
+ useBackStep('application-detail', detail, setDetail, { serialize: v => v?.id || null, restore: id => rows.find(r => r.id === id) || null });
  useEffect(()=>{let active=true;api('/api/admin/track-applications').then(data=>{if(active)setRows(data);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[]);
  const filtered=rows.filter(r=>(!track||r.track_id===track)&&(!status||r.status===status)&&`${r.name} ${r.email} ${r.phone}`.toLowerCase().includes(query.toLowerCase()));
  const pages=Math.max(1,Math.ceil(filtered.length/15)),current=Math.min(page,pages);
