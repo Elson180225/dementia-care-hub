@@ -351,3 +351,16 @@ img.tp-sidebar-avatar.has-photo, img.tp-account-avatar.has-photo { object-fit: c
 @media (max-width: 900px) { .admin-profile-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 .tp-account .tp-sidebar-avatar, .tp-account .tp-account-avatar { color: #fff; }
 .tp-account-head > span:last-child { min-width: 0; color: inherit; }
+/* Profile photo: adjust (zoom and position) window */
+.admin-profile-photo-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
+.photo-cropper-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 16px; background: rgba(20, 16, 26, .55); }
+.photo-cropper { display: grid; gap: 14px; justify-items: center; width: min(100%, 360px); padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 20px 50px rgba(0, 0, 0, .3); }
+.photo-cropper h2 { justify-self: start; margin: 0; font-size: 1.15rem; }
+.photo-cropper p { margin: 0; color: #5f566b; font-size: .92rem; }
+.photo-cropper-frame { position: relative; overflow: hidden; border-radius: 16px; background: #1f1a26; cursor: grab; touch-action: none; user-select: none; }
+.photo-cropper-frame:active { cursor: grabbing; }
+.photo-cropper-frame:focus-visible { outline: 3px solid #a66b00; outline-offset: 3px; }
+.photo-cropper-frame img { position: absolute; top: 0; left: 0; max-width: none; pointer-events: none; }
+.photo-cropper-zoom { display: grid; gap: 4px; width: 100%; font-weight: 700; }
+.photo-cropper-zoom input { width: 100%; accent-color: var(--color-purple-600); }
+.photo-cropper-actions { display: flex; justify-content: flex-end; gap: 10px; width: 100%; }

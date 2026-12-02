@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, useTrainer } from "../../trainer-portal/TrainerContext";
 import PortalIcon from "../../trainer-portal/PortalIcon";
+import PhotoCropper from "../PhotoCropper";
 
 const initials = (name = "") => name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
 
@@ -14,19 +15,32 @@ export default function AdminProfile() {
   const [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState(""), [error, setError] = useState("");
   const file = useRef(null);
+  const [cropping, setCropping] = useState(null); // { src, temporary }
   const emailChanged = values.email.trim().toLowerCase() !== String(me.email || "").toLowerCase();
   const set = (key) => (e) => { setValues({ ...values, [key]: e.target.value }); setMessage(""); };
 
-  async function choosePhoto(e) {
+  // A new photo opens the adjust window first; the framed square is what gets uploaded.
+  function choosePhoto(e) {
     const picked = e.target.files?.[0]; e.target.value = "";
     if (!picked) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(picked.type)) { setError("Choose a PNG, JPEG or WebP photo."); return; }
     if (picked.size > 8388608) { setError("Choose a photo of 8 MB or smaller."); return; }
+    setError(""); setMessage("");
+    setCropping({ src: URL.createObjectURL(picked), temporary: true });
+  }
+  function closeCropper() {
+    if (cropping?.temporary) URL.revokeObjectURL(cropping.src);
+    setCropping(null);
+  }
+  async function uploadCropped(blob) {
+    closeCropper();
     setUploading(true); setError(""); setMessage("");
     try {
-      const response = await fetch("/api/uploads?kind=photo", { method: "POST", headers: { "Content-Type": picked.type, "X-File-Name": encodeURIComponent(picked.name) }, body: picked });
+      const response = await fetch("/api/uploads?kind=photo", { method: "POST", headers: { "Content-Type": "image/jpeg", "X-File-Name": "profile-photo.jpg" }, body: blob });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "The photo could not be uploaded.");
       setValues(v => ({ ...v, avatarUrl: result.url }));
+      setMessage("Photo ready. Click Save to keep it.");
     } catch (err) { setError(err.message); }
     finally { setUploading(false); }
   }
@@ -61,7 +75,11 @@ export default function AdminProfile() {
             </button>
             <input ref={file} type="file" accept=".png,.jpg,.jpeg,.webp" hidden onChange={choosePhoto} />
             {uploading ? <span role="status">Uploading…</span>
-              : values.avatarUrl ? <button type="button" className="admin-profile-link" onClick={() => { setValues({ ...values, avatarUrl: "" }); setMessage(""); }}>Remove photo</button>
+              : values.avatarUrl ? <span className="admin-profile-photo-links">
+                  <button type="button" className="admin-profile-link" onClick={() => setCropping({ src: values.avatarUrl, temporary: false })}>Adjust photo</button>
+                  <button type="button" className="admin-profile-link" onClick={() => file.current?.click()}>Change photo</button>
+                  <button type="button" className="admin-profile-link" onClick={() => { setValues({ ...values, avatarUrl: "" }); setMessage(""); }}>Remove photo</button>
+                </span>
               : <button type="button" className="admin-profile-link" onClick={() => file.current?.click()}>Add photo</button>}
           </div>
           <label className="admin-profile-field"><span>Name <span className="admin-profile-required" aria-hidden="true">*</span></span>
@@ -78,6 +96,7 @@ export default function AdminProfile() {
           <div className="admin-profile-actions"><button className="tp-btn" disabled={busy || uploading}>{busy ? "Saving…" : "Save"}</button></div>
         </form>
       </div>
+      {cropping && <PhotoCropper src={cropping.src} onCancel={closeCropper} onDone={uploadCropped} />}
     </div>
   );
 }
