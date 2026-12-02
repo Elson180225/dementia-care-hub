@@ -103,6 +103,13 @@ function validate(v) {
   return e;
 }
 
+// Published activities show whether they are still to come or already held.
+const timeStatus = (a) => {
+  if (a.status !== "published" || a.cancelledAt || a.postponedAt) return a.status;
+  const end = new Date(a.endDate || a.date);
+  return Number.isNaN(end.getTime()) ? a.status : end < new Date() ? "past" : "upcoming";
+};
+
 const publicationFields = [
   ['source_url','Original source / Facebook post'], ['speaker_name','Speaker name'],
   ['speaker_intro','Speaker introduction'], ['recording_url','Recording link'],
@@ -447,7 +454,6 @@ export default function Activities({
             hint: "Google Form or external ticketing URL. If blank, 'Registration coming soon' is shown.",
           })}
 
-          {input("teachingModule","Teaching module (when restricted)",{hint:"Use the module name recorded in the assigned trainer’s approved teaching permissions."})}
           {input("plannedHours", "Net planned hours (excluding breaks)", { example: "Enter the planned session length in hours after subtracting breaks. Example: 2.5.", type: "number", min: "0", step: "0.5" })}
 
           </div></section>
@@ -510,6 +516,20 @@ export default function Activities({
             >
               + Add Trainer
             </button>
+            {(() => {
+              // Only shown when an assigned trainer may teach this programme for certain modules only.
+              const scope = editing.values.programmeId || editing.values.type;
+              const modules = [...new Set(assigned.flatMap(t => (availableTrainers.find(p => p.id === t.trainerId)?.teaching_permissions || [])
+                .filter(p => p.scope === scope && p.modules?.length).flatMap(p => p.modules)))];
+              const current = editing.values.teachingModule || "";
+              if (!modules.length && !current) return null;
+              return <label className="tp-field" style={{ marginTop: "0.75rem" }}>Module taught (needed for a trainer limited to certain modules)
+                <select name="teachingModule" value={current} onChange={change}>
+                  <option value="">Choose a module</option>
+                  {[...new Set([...modules, ...(current ? [current] : [])])].map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>;
+            })()}
           </fieldset>
 
           <Field
@@ -931,7 +951,7 @@ export default function Activities({
         <ul className="ev-grid">
           {pagedActivities.map((a) => (
             <EventCard key={a.id} activity={a} wide={cancelling?.id === a.id}
-              status={<StatusChip status={a.status} labels={STATUS_LABEL} />}>
+              status={<StatusChip status={timeStatus(a)} labels={STATUS_LABEL} />}>
               {renderActions(a)}
             </EventCard>
           ))}
@@ -1034,7 +1054,7 @@ export default function Activities({
                     </td>
 
                     <td>
-                      <StatusChip status={a.status} labels={STATUS_LABEL} />
+                      <StatusChip status={timeStatus(a)} labels={STATUS_LABEL} />
                     </td>
 
                     <td style={{ textAlign: "right" }}>{renderActions(a)}</td>

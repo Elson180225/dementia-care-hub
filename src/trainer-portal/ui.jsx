@@ -3,7 +3,7 @@ import FieldInfo, { fieldExample } from "../components/FieldInfo";
 import FormFeedback from "../components/FormFeedback";
 const TONE = {
   draft: "grey", none: "grey", submitted: "blue", completed: "blue",
-  approved: "green", verified: "green", published: "green",
+  approved: "green", verified: "green", published: "green", upcoming: "green", past: "grey",
   returned: "amber", cancelled: "amber", archived: "grey",
 };
 
