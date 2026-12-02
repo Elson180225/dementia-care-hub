@@ -163,7 +163,8 @@ export default function Activities({
   const [filterStatus, setFilterStatus] = useState("all");
   const [filterCity, setFilterCity] = useState("all");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  // Multiples of 12 fill complete rows whether the grid shows 2, 3 or 4 cards across.
+  const [pageSize, setPageSize] = useState(12);
 
   useEffect(() => {
     fetch("/api/portal/trainers")
@@ -918,9 +919,9 @@ export default function Activities({
             }}
             style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid var(--color-purple-400)" }}
           >
-            <option value="10">10</option>
-            <option value="25">25</option>
-            <option value="50">50</option>
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="48">48</option>
           </select>
         </div>
       </div>
