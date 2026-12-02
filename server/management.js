@@ -6,6 +6,7 @@ import { isAllowedOrigin } from "./origin.js";
 import { decision } from "./decisions.js";
 import { closeEnquiryWithoutReply, deleteEnquiry, listEnquiryReplies, sendEnquiryReply } from "./enquiry-reply.js";
 import { adminProfile, saveAdminProfile } from "./admin-profile.js";
+import { setTrainerControl } from "./trainer-controls.js";
 import { recordTypes } from "../shared/admin-records.js";
 import { adminRecordQuery } from "./admin-record-filters.js";
 import { contactSettings, saveContactSettings } from "./contact-settings.js";
@@ -237,6 +238,10 @@ export async function managementHandler(req, res, url, send) {
             );
         }, user.id);
         return send(res, 200, { ok: true });
+    }
+    if (url.pathname === "/api/admin/trainer-controls" && req.method === "POST") {
+        const data = await body(req);
+        return send(res, 200, await setTrainerControl({ user, id: data?.id, control: data?.control, value: data?.value }));
     }
     if (url.pathname === "/api/admin/profile") {
         if (req.method === "GET") return send(res, 200, await adminProfile(user));

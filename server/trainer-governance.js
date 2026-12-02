@@ -8,7 +8,7 @@ import {ASSESSMENTS,validatePermissions,profileSnapshot,teachingPermission} from
 export async function checkTeachingAssignments(db,activity,trainers){
  const ids=trainers.map(t=>t.trainerId||t.trainer_id);
  const rows=(await db.query('SELECT * FROM trainer_profiles WHERE id=ANY($1::uuid[])',[ids])).rows;
- if(ids.some(id=>{const p=rows.find(p=>p.id===id);return !p||p.certified_status!=='certified'||p.healthcare_professional===null||!teachingPermission(p,activity);}))fail('An assigned trainer is not approved to deliver this programme/module. Ask RCBC to update teaching permissions.',409);
+ if(ids.some(id=>{const p=rows.find(p=>p.id===id);return !p||p.certified_status!=='certified'||!teachingPermission(p,activity);}))fail('An assigned trainer is not approved to deliver this programme/module. Ask RCBC to update teaching permissions.',409);
 }
 export async function trainerGovernanceAction(db,user,action,log){
  if(!['ADMIN_TRAINER_CREATE','ADMIN_TRAINER_SAVE','ADMIN_TRAINER_ARCHIVE','ADMIN_TRAINER_RESTORE'].includes(action.type))return false;
