@@ -270,6 +270,9 @@ export default function Records({ module = 'website' }) {
   const [historyError, setHistoryError] = useState("");
   const [busy, setBusy] = useState(false);
   const [replyingTo, setReplyingTo] = useState(null);
+  // Organisation edit form also edits that organisation's service listing(s).
+  const [orgServices, setOrgServices] = useState([]);
+  const SERVICE_FIELDS = [["service_type", "Type of support / service name"], ["description", "Service description", "textarea"], ["opening_hours", "Opening hours"], ["eligibility", "Who it is for (eligibility)", "textarea"], ["fees", "Fees"]];
 
   // Browser Back should step back inside this page (close the form, then the
   // previous "Show" type) before leaving it, so these steps are kept in history.
@@ -348,6 +351,30 @@ export default function Records({ module = 'website' }) {
     }
   }
 
+  useEffect(() => {
+    if (kind !== "organisations" || !editing) { setOrgServices([]); return; }
+    const svc = recordTypes.directory_services;
+    const blankService = () => ({ id: null, values: { ...toForm(svc), category: "services", publication_status: editing.values.publication_status || "unpublished" }, changed: false });
+    if (!editing.id) { setOrgServices([blankService()]); return; }
+    let live = true;
+    api("/api/admin/records/directory_services").then(all => {
+      if (!live) return;
+      const mine = all.filter(r => r.organisation_id === editing.id).map(r => ({ id: r.id, values: toForm(svc, r), changed: false }));
+      setOrgServices(mine.length ? mine : [blankService()]);
+    }).catch(() => { if (live) setOrgServices([]); });
+    return () => { live = false; };
+  }, [kind, editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function saveOrgServices(organisationId) {
+    const svc = recordTypes.directory_services;
+    for (const item of orgServices) {
+      if (!item.changed) continue;
+      if (!item.id && !String(item.values.service_type || "").trim()) continue; // nothing entered for a new listing
+      const values = simpleDefaults("directory_services", { ...item.values, organisation_id: organisationId });
+      await api("/api/admin/records/directory_services", { id: item.id || undefined, values: toPayload(svc, values) });
+    }
+  }
+
   async function save() {
     const values = SIMPLE_FORMS[kind] ? simpleDefaults(kind, editing.values) : editing.values;
     const found = validate(config, values, kind );
@@ -356,6 +383,16 @@ export default function Records({ module = 'website' }) {
     if (Object.keys(found).length) return;
     if (kind === 'enquiries' && editing.values.status !== 'new' && !editing.values.admin_comment?.trim()) {
       setErrors({ admin_comment: 'Describe the follow-up or outcome before saving.' }); return;
+    }
+    if (kind === "organisations" && orgServices.some(item => item.changed && (item.id || String(item.values.service_type || "").trim()))) {
+      setBusy(true); setNotice("");
+      try {
+        const result = await api(`/api/admin/records/${kind}`, { id: editing.id, values: toPayload(config, values) });
+        await saveOrgServices(editing.id || result?.id);
+        setNotice("Record and service details saved."); await load(); setEditing(null);
+      } catch (e) { setNotice(e.message); }
+      finally { setBusy(false); }
+      return;
     }
     const ok = await send({ id: editing.id, values: toPayload(config, values) }, "Record saved.");
     if (ok) setEditing(null);
@@ -447,6 +484,21 @@ export default function Records({ module = 'website' }) {
               </details>}
             </>;
           })()}
+          {kind === "organisations" && orgServices.map((item, index) => (
+            <section className="rec-section" key={item.id || "new"}>
+              <h2>{orgServices.length > 1 ? `Service details ${index + 1}` : "Service details"}</h2>
+              {!item.id && <p className="tp-dev">Optional. Fill in the service name to add this organisation to the directory.</p>}
+              <div className="rec-grid">{SERVICE_FIELDS.map(([name, label, type]) => {
+                const id = `svc-${index}-${name}`;
+                const change = e => setOrgServices(list => list.map((x, i) => i === index ? { ...x, changed: true, values: { ...x.values, [name]: e.target.value } } : x));
+                return <div className={`rec-cell${type === "textarea" ? " is-wide" : ""}`} key={name}>
+                  <Field id={id} label={label}>{type === "textarea"
+                    ? <textarea id={id} rows={3} value={item.values[name] || ""} onChange={change} />
+                    : <input id={id} value={item.values[name] || ""} onChange={change} />}</Field>
+                </div>;
+              })}</div>
+            </section>
+          ))}
           {kind === 'content_pages' && <aside className="tp-card"><h2>Text preview</h2><h3>{v.title || 'Page title'}</h3><p style={{whiteSpace:'pre-wrap'}}>{v.body || 'Your text will appear here.'}</p></aside>}
           <div className="tp-actions">
             <button className="tp-btn" disabled={busy}>{busy ? "Saving..." : "Save"}</button>
