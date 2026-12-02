@@ -5,6 +5,7 @@ import { body, currentUser, digest, fail } from "./auth.js";
 import { isAllowedOrigin } from "./origin.js";
 import { decision } from "./decisions.js";
 import { closeEnquiryWithoutReply, listEnquiryReplies, sendEnquiryReply } from "./enquiry-reply.js";
+import { adminProfile, saveAdminProfile } from "./admin-profile.js";
 import { recordTypes } from "../shared/admin-records.js";
 import { adminRecordQuery } from "./admin-record-filters.js";
 import { contactSettings, saveContactSettings } from "./contact-settings.js";
@@ -222,6 +223,11 @@ export async function managementHandler(req, res, url, send) {
             );
         }, user.id);
         return send(res, 200, { ok: true });
+    }
+    if (url.pathname === "/api/admin/profile") {
+        if (req.method === "GET") return send(res, 200, await adminProfile(user));
+        if (req.method === "POST") return send(res, 200, await saveAdminProfile({ user, data: await body(req) }));
+        fail("Method not allowed", 405);
     }
     if (url.pathname === "/api/admin/enquiry-reply" && req.method === "POST") {
         const data = await body(req);

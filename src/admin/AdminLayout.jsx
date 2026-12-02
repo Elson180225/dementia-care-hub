@@ -49,6 +49,9 @@ export default function AdminLayout() {
       eyebrow="RCBC Admin"
       title="Dementia Care Connect"
       userName={state.adminSession.name}
+      userEmail={state.adminSession.email}
+      userPhoto={state.adminSession.avatar_url || ""}
+      profileHref="/admin/profile"
       onSignOut={() => dispatch({ type: "ADMIN_SIGN_OUT" })}
       groups={groups}
     >
