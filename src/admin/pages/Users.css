@@ -66,3 +66,5 @@
     font-weight: 700;
   }
 }
+.users-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.users-actions .tp-btn { min-height: 38px; padding: 4px 12px; white-space: nowrap; }
