@@ -47,7 +47,7 @@ const WHERE_SHOWN = {
   learning_resources: { text: "Education & Events → Online Education, under \"Approved Learning Material\". Resources whose topic is a caregiver code also appear in Caregiver Support. Only items set to Published (and reviewed as current) are shown.", link: "/learn-events/online-education" },
   faqs: { text: "Understanding Dementia → Frequently asked questions. All of the site's FAQs are listed here; edit, add or unpublish them and the page follows. Only FAQs set to Published are shown.", link: "/understand-dementia#understand-faq" },
   content_pages: { text: "Depends on the slug: about-… sections on About the Project, caregiver-… topics in Caregiver Support, advance-planning in Find Help & Support, home as \"Project updates\" on the Home page, and understand-dementia at the top of Understanding Dementia. Only Published items are shown.", link: "/about" },
-  dcs_certificates: { text: "Not shown on the public website. This is the older certificate list; use Copy to registry to make a certificate searchable and verifiable in the DCS Training & Certification Registry." },
+  dcs_certificates: { text: "Not shown on the public website. This is the older certificate list, kept for reference. New certificates are recorded in the DCS Training & Certification Registry." },
   organisations: { text: "Each organisation and the services it offers. Published services appear on Support Services and the Resource Finder; services in the Support group category also appear on Caregiver Support → Support groups.", link: "/find-help/resource-finder" },
   directory_services: { text: "Find Help & Support → Support Services, Support Groups (for support-group services) and the Resource Finder, once Published and linked to an organisation.", link: "/find-help/support-services" },
 };
@@ -655,16 +655,6 @@ export default function Records({ module = 'website' }) {
                   finally { setBusy(false); }
                 }}>Delete</button>
               )}
-              {kind === "dcs_certificates" && (r.status === "valid"
-                ? <button className="tp-btn tp-btn-ghost" disabled={busy} title="Copy this certificate into the DCS Training & Certification Registry"
-                    onClick={() => navigate("/admin/dcs-registry?tab=advanced", { state: { legacyCertificate: {
-                      id: r.id, certificate_ref: r.certificate_ref, recipient_name: r.recipient_name, programme: r.programme,
-                      training_location: r.training_location || "", activity_id: r.activity_id || "",
-                      completion_date: String(r.completion_date || "").slice(0, 10),
-                    } } })}>
-                    Copy to registry
-                  </button>
-                : <span className="tp-chip tp-chip-grey">Revoked certificates can't be copied</span>)}
               {reviewed && r.review_status !== "archived" && (
                 <>
                   <button className="tp-btn tp-btn-ghost" disabled={busy}

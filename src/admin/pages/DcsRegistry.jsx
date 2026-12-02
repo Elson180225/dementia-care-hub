@@ -14,7 +14,7 @@ const editorGroups={
  training:['training_location','attendance_date','organiser','source_reference','assessment_reference','evidence_reference'],
  certificate:['certificate_ref','issued_at','issuer'],
 };
-const tabLabels={records:'Find records',add:'Add or edit',review:'Public approval queue',import:'Import spreadsheet',advanced:'Copy old certificate'};
+const tabLabels={records:'Find records',add:'Add or edit',review:'Public approval queue',import:'Import spreadsheet'};
 // Plain-language help shown under the add/edit fields.
 const fieldHints={
  participant_key:'A unique ID you choose for this person, e.g. kch-2026-001. Letters, numbers and hyphens only; it cannot be changed later.',
@@ -41,7 +41,6 @@ function reviewSummary(r) {
 }
 export default function DcsRegistry() {
  const [params,setParams]=useSearchParams();
- // Arriving from Content & Resources → DCS certificates → Copy to registry.
  const legacyFromList=useLocation().state?.legacyCertificate||null;
  const initialTab=params.get('tab');
  const [tab,setTab]=useState(()=>(initialTab&&tabLabels[initialTab]?initialTab:'records'));
@@ -193,6 +192,5 @@ export default function DcsRegistry() {
   })()}
  </fieldset>}
 
- {tab==='advanced'&&<form className="dcs-panel" onSubmit={e=>{e.preventDefault();run(async()=>{await api(endpoint,{action:'backfill',...legacy});refresh('Legacy certificate copied as unapproved; original preserved.');});}}><fieldset disabled={busy}><legend>Copy an old certificate into the registry</legend><p className="dcs-help">Only for certificates issued before this registry existed. The easiest way: go to Content &amp; Resources → DCS certificates and click <strong>Copy to registry</strong> on the certificate. The copy arrives hidden, so approve it in the Public approval queue afterwards.</p>{legacyFromList&&legacy.legacyId===legacyFromList.id&&<p className="dcs-notice">Copying certificate <strong>{legacyFromList.certificate_ref}</strong> for <strong>{legacyFromList.recipient_name}</strong>{legacyFromList.programme?` (${legacyFromList.programme})`:''}. Fill in the training details below.</p>}{Object.keys(legacy).map(k=><label key={k}>{fieldLabels[k]}<input readOnly={k==='legacyId'&&!!legacyFromList&&legacy.legacyId===legacyFromList.id} type={k==='attendance_date'?'date':'text'} required={!['activity_id','assessment_reference','evidence_reference'].includes(k)} value={legacy[k]} onChange={e=>setLegacy({...legacy,[k]:e.target.value})}/>{k==='legacyId'?<small className="dcs-field-hint">Filled in automatically when you use Copy to registry.</small>:k==='evidence_reference'?<small className="dcs-field-hint">Optional, private. A short note or a link. You can attach files later with Edit.</small>:fieldHints[k]&&<small className="dcs-field-hint">{fieldHints[k]}</small>}</label>)}<button type="submit">Copy certificate (hidden)</button></fieldset></form>}
  </section>;
 }
