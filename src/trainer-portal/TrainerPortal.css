@@ -380,3 +380,10 @@ img.tp-sidebar-avatar.has-photo, img.tp-account-avatar.has-photo { object-fit: c
 .vol-details dt { font-weight: 700; font-size: .88rem; color: #5f566b; }
 .vol-details dd { margin: 2px 0 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .vol-filters { grid-template-columns: minmax(0, 1fr); } }
+/* Directory Management: services inside the organisation form */
+.org-service { margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e7e3ec; border-radius: 12px; background: #fcfbfd; }
+.org-service > legend { padding: 0 6px; font-weight: 700; color: var(--color-purple-700); }
+.org-service-publish { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 600; }
+.org-service-publish input { width: 18px; height: 18px; }
+.org-add-service { margin: 0 0 18px; }
+.org-services-summary { margin: 4px 0 10px; color: #4f4558; }
