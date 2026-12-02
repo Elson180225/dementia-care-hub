@@ -145,10 +145,10 @@ export default function Activities({
   useEffect(() => {
     if (editing && !formOpen) {
       formPushed.current = true;
-      setParams(previous => { const next = new URLSearchParams(previous); next.set("form", "1"); return next; });
+      setParams(previous => { const next = new URLSearchParams(previous); next.set("form", "1"); return next; }, { state: window.history.state?.usr });
     } else if (!editing && formOpen) {
       if (formPushed.current) { formPushed.current = false; navigate(-1); }
-      else setParams(previous => { const next = new URLSearchParams(previous); next.delete("form"); return next; }, { replace: true });
+      else setParams(previous => { const next = new URLSearchParams(previous); next.delete("form"); return next; }, { replace: true, state: window.history.state?.usr });
     }
   }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

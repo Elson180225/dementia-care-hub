@@ -6,6 +6,7 @@ import './Participants.css';
 import EventRegistrationAdmin from './EventRegistrationAdmin';
 import ParticipantEventPicker from './ParticipantEventPicker';
 import {eventDateTime} from '../../../shared/event-dates';
+import useBackStep from '../../hooks/useBackStep';
 
 export default function Participants() {
   const [params,setParams] = useSearchParams(); const activityId = params.get('activity') || '';
@@ -15,6 +16,7 @@ export default function Participants() {
   const [query,setQuery] = useState(''), [selected,setSelected] = useState([]), [subject,setSubject] = useState(''), [message,setMessage] = useState('');
   const [confirm,setConfirm] = useState(false);
   const [view,setView] = useState('participants');
+  useBackStep('participants-view', view, setView, { empty: 'participants' });
   const [undo,setUndo] = useState(null);
   const [page,setPage] = useState(1);
   const endpoint = '/api/admin/participants?activity=' + activityId;

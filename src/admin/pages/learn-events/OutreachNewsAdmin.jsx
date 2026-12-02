@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import ContentPreviewEditor from './ContentPreviewEditor';
+import useBackStep from '../../../hooks/useBackStep';
 
 const BLANK_STORY = {
   id: "",
@@ -38,6 +39,10 @@ export default function OutreachNewsAdmin({ content, onSave }) {
   const [editingStory, setEditingStory] = useState(null); // null or { values, isNew }
   const [editingPillar, setEditingPillar] = useState(null); // null or { values, isNew }
   const [editingArticle, setEditingArticle] = useState(null); // null or { values, isNew }
+  useBackStep("outreach-tab", activeSubTab, setActiveSubTab, { empty: "outreach" });
+  useBackStep("outreach-story", editingStory, setEditingStory, { serialize: v => (v ? 1 : null) });
+  useBackStep("outreach-pillar", editingPillar, setEditingPillar, { serialize: v => (v ? 1 : null) });
+  useBackStep("outreach-article", editingArticle, setEditingArticle, { serialize: v => (v ? 1 : null) });
   const [deletingConfirm, setDeletingConfirm] = useState(null); // { type: 'story'|'pillar'|'article', id, title }
   const [errors, setErrors] = useState({});
 

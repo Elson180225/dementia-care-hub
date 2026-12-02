@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import ContentPreviewEditor from './ContentPreviewEditor';
+import useBackStep from '../../../hooks/useBackStep';
 
 
 const BLANK_ROADMAP = {
@@ -24,6 +25,7 @@ const BLANK_ROADMAP = {
 
 export default function RoadmapAdmin({ content, onSave }) {
   const [editingEdition, setEditingEdition] = useState(null); // null or { values, isNew }
+  useBackStep("roadmap-editor", editingEdition, setEditingEdition, { serialize: v => (v ? 1 : null) });
   const [deletingConfirm, setDeletingConfirm] = useState(null);
   const [errors, setErrors] = useState({});
 

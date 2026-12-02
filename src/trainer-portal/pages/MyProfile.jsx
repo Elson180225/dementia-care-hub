@@ -6,6 +6,7 @@ import { Field } from "../ui";
 import "./MyProfile.css";
 import { ASSESSMENT_LABEL, teachingEligibility } from "../../../shared/teaching-eligibility";
 import TrainerDisclaimer from "../../components/TrainerDisclaimer";
+import useBackStep from "../../hooks/useBackStep";
 
 const CERT_LABEL = { pending: "Waiting for approval", certified: "Certified", suspended: "Suspended" };
 
@@ -34,6 +35,7 @@ export default function MyProfile() {
   const [consent, setConsent] = useState(false);
   // A profile that has never been completed opens straight in edit mode.
   const [editing, setEditing] = useState(profile.status !== "approved");
+  useBackStep("profile-editor", editing, setEditing, { empty: profile.status !== "approved" });
 
   const change = (e) => { setValues({ ...values, [e.target.name]: e.target.value }); setMessage(""); };
 

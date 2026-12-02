@@ -1,10 +1,12 @@
 import {useEffect,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {api} from '../../trainer-portal/TrainerContext';
+import useBackStep from '../../hooks/useBackStep';
 export default function WebinarLibrary(){
  const {search}=useLocation();
  const requestedStatus=new URLSearchParams(search).get('review')==='pending'?'pending':'all';
  const [rows,setRows]=useState([]),[editing,setEditing]=useState(null),[query,setQuery]=useState(''),[status,setStatus]=useState(requestedStatus),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+ useBackStep('webinar-editor', editing, setEditing, { serialize: v => (v ? 1 : null) });
  async function load(){try{setRows(await api('/api/admin/webinar-library'));}catch(e){setMessage(e.message);}}
  useEffect(()=>{load();},[]);
  useEffect(()=>setStatus(requestedStatus),[requestedStatus]);

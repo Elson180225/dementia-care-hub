@@ -4,6 +4,7 @@ import {translationPages,translationStatusLabels as labels,translationPage,pageS
 import './Translations.css';
 import BulkTranslationApproval from './BulkTranslationApproval';
 import {bulkApprovalSummary} from '../../../shared/bulk-translation-approval';
+import useBackStep from '../../hooks/useBackStep';
 
 const languages={ms:'Bahasa Malaysia',zh:'Chinese 中文'};
 const requirements={standard:'RCBC review',medical:'Medical expert review, then RCBC approval',professional:'Professional expert review, then RCBC approval'};
@@ -12,6 +13,8 @@ const taskOptions=[{id:'translate',title:'Translate content',hint:'Write, edit a
 export default function Translations(){
  const [data,setData]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [language,setLanguage]=useState('ms'),[task,setTask]=useState('translate'),[pageId,setPageId]=useState(''),[selected,setSelected]=useState(''),[search,setSearch]=useState(''),[listPage,setListPage]=useState(0);
+ useBackStep('translation-page', pageId, setPageId, { empty: '' });
+ useBackStep('translation-item', selected, setSelected, { empty: '' });
  const [draft,setDraft]=useState(null),[expert,setExpert]=useState(''),[scope,setScope]=useState('medical'),[expertise,setExpertise]=useState(''),[pageRequirement,setPageRequirement]=useState('medical');
  const [bulkOpen,setBulkOpen]=useState(false);
  const closeBulk=useCallback(()=>setBulkOpen(false),[]);

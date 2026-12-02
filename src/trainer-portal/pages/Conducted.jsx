@@ -6,12 +6,14 @@ import { COMPLETION_LABEL, STATUS_LABEL } from "../constants";
 import { timeStatus } from "../activityTime";
 import { Field, StatusChip, describe } from "../ui";
 import EventCard from "../EventCard";
+import useBackStep from '../../hooks/useBackStep';
 
 export default function Conducted({admin=false}) {
   const { state, dispatch } = useTrainer();
   const [uploading,setUploading]=useState(0);
   const uploadBusy=busy=>setUploading(n=>n+(busy?1:-1));
   const [openId, setOpenId] = useState(null);
+  useBackStep("completion-form", openId, setOpenId);
   const [values, setValues] = useState({});
   const [errors, setErrors] = useState({});
 

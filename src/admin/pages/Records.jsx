@@ -288,10 +288,10 @@ export default function Records({ module = 'website' }) {
   useEffect(() => {
     if (editing && !formParam) {
       formPushed.current = true;
-      navigate({ search: `?kind=${kind}&form=1` });
+      navigate({ search: `?kind=${kind}&form=1` }, { state: window.history.state?.usr });
     } else if (!editing && formParam) {
       if (formPushed.current) { formPushed.current = false; navigate(-1); }
-      else navigate({ search: `?kind=${kind}` }, { replace: true });
+      else navigate({ search: `?kind=${kind}` }, { replace: true, state: window.history.state?.usr });
     }
   }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {

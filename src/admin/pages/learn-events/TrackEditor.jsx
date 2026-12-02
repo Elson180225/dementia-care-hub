@@ -2,9 +2,11 @@ import {useEffect,useRef,useState} from 'react';
 import UploadField from '../../../trainer-portal/UploadField';
 import './TrackEditor.css';
 import {isPlannedProgramme,programmeLink} from '../../../../shared/programme-intakes';
+import useBackStep from '../../../hooks/useBackStep';
 
 export default function TrackEditor({editing,onChange,onSave,onClose,errors}){
  const [section,setSection]=useState('details'),[busy,setBusy]=useState(false),[message,setMessage]=useState('');const heading=useRef(null);const [initial]=useState(()=>JSON.stringify(editing));
+ useBackStep('track-section', section, setSection, { empty: 'details' });
  const dirty=JSON.stringify(editing)!==initial;
  const v=editing.values;
  useEffect(()=>{heading.current?.focus();},[]);
