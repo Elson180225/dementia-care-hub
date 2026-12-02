@@ -2,7 +2,8 @@ import {activityTiming,individualHours} from '../../../shared/trainer-governance
 import UploadField from "../UploadField";
 import { useState } from "react";
 import { useTrainer } from "../TrainerContext";
-import { COMPLETION_LABEL } from "../constants";
+import { COMPLETION_LABEL, STATUS_LABEL } from "../constants";
+import { timeStatus } from "../activityTime";
 import { Field, StatusChip, describe } from "../ui";
 import EventCard from "../EventCard";
 
@@ -51,7 +52,10 @@ export default function Conducted({admin=false}) {
            <ul className="ev-grid">
         {eligible.map((a) => (
           <EventCard key={a.id} activity={a} wide={openId === a.id}
-            status={<StatusChip status={a.completion.status} labels={COMPLETION_LABEL} />}>
+            status={["none", "verified"].includes(a.completion.status)
+              // Checked or not yet recorded: show where the event is in time (Upcoming / In progress / Completed).
+              ? <StatusChip status={timeStatus(a)} labels={STATUS_LABEL} />
+              : <StatusChip status={a.completion.status} labels={COMPLETION_LABEL} />}>
             <p>{a.activityReference} · {a.organiserName} · {a.completion.actualStart || a.date}</p>
             {(a.trainers||[]).map(t=><div key={t.trainerId}><p>{t.name} · {t.topic||'Topic not recorded'} · {t.role} · {t.hours??'—'} hours · {t.contributionStatus||'pending'} {t.reviewComment}</p>{a.completion.status!=='none'&&t.trainerId===state.session?.id&&['pending','returned'].includes(t.contributionStatus)&&<button className="tp-btn tp-btn-ghost" onClick={()=>{const hours=window.prompt('Confirm or correct your actual individual hours (maximum '+a.completion.eventHours+')',String(t.hours??''));if(hours!==null&&hours!=='')dispatch({type:'CONTRIBUTION_CONFIRM',id:a.id,hours});}}>Confirm my contribution</button>}</div>)}
             {a.completion.status === "returned" && a.completion.adminComment && (
