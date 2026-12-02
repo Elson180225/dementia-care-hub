@@ -38,7 +38,7 @@ export default function AdminLayout() {
     { label: "People & settings", links: [
       { to: "/admin/volunteers", label: "Volunteer Resource Pool", icon: "volunteers" },
       { to: "/admin/enquiries-subscribers", label: "Enquiries & Subscribers", icon: "mail" },
-      { to: "/admin/users", label: "Users & Access", icon: "users" },
+      { to: "/admin/users", label: "Users", icon: "users" },
     ] },
   ];
 
