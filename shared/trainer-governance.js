@@ -1,6 +1,8 @@
 export const ASSESSMENTS=['not_assessed','completed','pass','independent','unsuccessful'];
 export function teachingPermission(profile,activity){
  if(profile?.archived_at||!profile?.teaching_allowed)return false;
+ // "Can teach" without specific programme limits means any event.
+ if(!(profile.teaching_permissions||[]).length)return true;
  const scope=activity.programme_id||activity.programmeId||activity.type;
  return (profile.teaching_permissions||[]).some(p=>p.scope===scope&&(!p.modules?.length||p.modules.includes(activity.teaching_module||activity.teachingModule||'')));
 }
