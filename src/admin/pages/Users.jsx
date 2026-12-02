@@ -38,7 +38,7 @@ export default function Users() {
         {link && <p>Invitation link: <a href={link}>{link}</a></p>}
         <div className="tp-table-wrap">
           <table className="tp-table">
-            <thead><tr><th>Name</th><th>Email</th><th>Sign-in</th></tr></thead>
+            <thead><tr><th>Name</th><th>Email</th></tr></thead>
             <tbody>
               {admins.map((u) => (
                 <tr key={u.id}>
@@ -47,7 +47,6 @@ export default function Users() {
                     {u.id === state.adminSession?.id && <span className="tp-chip tp-chip-grey" style={{ marginLeft: 8 }}>You</span>}
                   </td>
                   <td>{u.email}</td>
-                  <td>{u.enabled ? 'Can sign in' : 'Access turned off'}</td>
                 </tr>
               ))}
             </tbody>
