@@ -51,9 +51,8 @@ export default function VolunteerManagement() {
               {open === r.id && <tr className="vol-details"><td colSpan={7}>
                 <dl>{[['Email', r.email], ['Phone', r.phone], ['Certificate', r.certificate], ['Skills / experience', r.experience], ['Interest', r.interest], ['Consent', `${r.consent_version || '—'} · ${when(r.consent_at)}`], ['Withdrawn', r.withdrawn_at ? when(r.withdrawn_at) : '']].filter(([, v]) => v).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
                 <div className="tp-actions">
-                  {r.record_status === 'active' && [['Verify certificate', 'verify'], ['Mark not verified', 'not_verified'], ['Return to pending', 'pending'], ['Withdraw consent', 'withdraw']].map(([label, action]) =>
+                  {r.record_status === 'active' && [['Verify certificate', 'verify'], ['Mark not verified', 'not_verified'], ['Withdraw consent', 'withdraw']].map(([label, action]) =>
                     <button key={action} type="button" className="tp-btn tp-btn-ghost" disabled={busy || r.verification_status === action || (action === 'verify' && r.verification_status === 'verified')} onClick={() => update(r.id, action)}>{label}</button>)}
-                  {r.record_status !== 'archived' && <button type="button" className="tp-btn tp-btn-ghost" disabled={busy} onClick={() => update(r.id, 'archive')}>Archive</button>}
                 </div>
               </td></tr>}
             </Fragment>)}
