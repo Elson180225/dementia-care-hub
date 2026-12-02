@@ -46,6 +46,7 @@ import Eligibility from "./trainer-portal/pages/Eligibility";
 
 /* Admin Dashboard */
 import AdminLayout from "./admin/AdminLayout";
+import AdminProfile from "./admin/pages/AdminProfile";
 import AdminOverview from "./admin/pages/Overview";
 import ReviewQueue from "./admin/pages/ReviewQueue";
 import Records from "./admin/pages/Records";
@@ -342,6 +343,7 @@ function App() {
   <Route path="directory" element={<Records key="directory" module="directory" />} />
   <Route path="enquiries-subscribers" element={<Records key="communications" module="communications" />} />
   <Route path="users" element={<Users />} />
+  <Route path="profile" element={<AdminProfile />} />
 </Route>
 
           {/* =========================

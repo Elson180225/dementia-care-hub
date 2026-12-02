@@ -188,6 +188,7 @@ export async function currentUser(req) {
       u.name,
       u.email,
       u.role,
+      u.avatar_url,
       s.expires_at AS "sessionExpiresAt"
     FROM sessions s
     JOIN users u
