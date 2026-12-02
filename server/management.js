@@ -118,6 +118,20 @@ export async function managementHandler(req, res, url, send) {
             }/admin/signup?invitation=${token}`,
         });
     }
+    // Users page: turn a trainer's sign-in on or off without touching anything else.
+    if (url.pathname === "/api/admin/users/sign-in" && req.method === "POST") {
+        const data = await body(req);
+        if (typeof data?.enabled !== "boolean") fail("Choose enabled or disabled");
+        await transaction(async (db) => {
+            const old = (await db.query("SELECT id,role,enabled FROM users WHERE id=$1 FOR UPDATE", [data.id])).rows[0];
+            if (!old) fail("Account not found", 404);
+            if (old.role !== "trainer") fail("Admin accounts cannot be changed from the Users page", 403);
+            await db.query("UPDATE users SET enabled=$2 WHERE id=$1", [data.id, data.enabled]);
+            if (!data.enabled) await db.query("DELETE FROM sessions WHERE user_id=$1", [data.id]);
+            await decision(db, user, "users", data.id, data.enabled ? "enabled" : "disabled", data.enabled ? "Sign-in allowed" : "Sign-in turned off", String(old.enabled), String(data.enabled));
+        }, user.id);
+        return send(res, 200, { ok: true });
+    }
     if (url.pathname === "/api/admin/users" && req.method === "POST") {
         const data = await body(req);
         await transaction(async (db) => {
