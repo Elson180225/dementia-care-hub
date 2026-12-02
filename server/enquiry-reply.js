@@ -108,3 +108,16 @@ export async function closeEnquiryWithoutReply({ user, id, reason, run = transac
  }, user.id);
  return { ok: true };
 }
+
+/** Permanently deletes an enquiry that has been answered or closed (its replies go with it). The audit log keeps a record. */
+export async function deleteEnquiry({ user, id, run = transaction }) {
+ if (!idPattern.test(id || '')) fail('Invalid enquiry reference');
+ await run(async tx => {
+  const enquiry = (await tx.query('SELECT id,status FROM enquiries WHERE id=$1 FOR UPDATE', [id])).rows[0];
+  if (!enquiry) fail('Enquiry not found', 404);
+  if (enquiry.status !== 'closed') fail('Reply to or close this enquiry before deleting it.', 409);
+  await decision(tx, user, 'enquiries', id, 'deleted', 'Enquiry deleted after it was answered', enquiry.status, null);
+  await tx.query('DELETE FROM enquiries WHERE id=$1', [id]);
+ }, user.id);
+ return { ok: true };
+}

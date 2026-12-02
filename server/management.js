@@ -4,7 +4,7 @@ import { pool, transaction } from "./db.js";
 import { body, currentUser, digest, fail } from "./auth.js";
 import { isAllowedOrigin } from "./origin.js";
 import { decision } from "./decisions.js";
-import { closeEnquiryWithoutReply, listEnquiryReplies, sendEnquiryReply } from "./enquiry-reply.js";
+import { closeEnquiryWithoutReply, deleteEnquiry, listEnquiryReplies, sendEnquiryReply } from "./enquiry-reply.js";
 import { adminProfile, saveAdminProfile } from "./admin-profile.js";
 import { recordTypes } from "../shared/admin-records.js";
 import { adminRecordQuery } from "./admin-record-filters.js";
@@ -246,6 +246,10 @@ export async function managementHandler(req, res, url, send) {
     if (url.pathname === "/api/admin/enquiry-reply" && req.method === "POST") {
         const data = await body(req);
         return send(res, 200, await sendEnquiryReply({ user, id: data?.id, message: data?.message }));
+    }
+    if (url.pathname === "/api/admin/enquiry-delete" && req.method === "POST") {
+        const data = await body(req);
+        return send(res, 200, await deleteEnquiry({ user, id: data?.id }));
     }
     if (url.pathname === "/api/admin/enquiry-close" && req.method === "POST") {
         const data = await body(req);
