@@ -45,11 +45,12 @@ export default function DcsRegistry() {
  const legacyFromList=useLocation().state?.legacyCertificate||null;
  const initialTab=params.get('tab');
  const [tab,setTab]=useState(()=>(initialTab&&tabLabels[initialTab]?initialTab:'records'));
- useEffect(()=>{const next=params.get('tab');if(next&&tabLabels[next])setTab(next);},[params]);
  const [data,setData]=useState({rows:[],total:0}),[filters,setFilters]=useState({q:'',programme:'',status:'',location:'',year:''}),[page,setPage]=useState(1),[revision,setRevision]=useState(0);
  const [form,setForm]=useState(blank),[id,setId]=useState(null),[version,setVersion]=useState(null),[review,setReview]=useState(null),[rows,setRows]=useState(null),[preview,setPreview]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[legacy,setLegacy]=useState(()=>({legacyId:legacyFromList?.id||'',participant_key:'',intake:'',training_location:legacyFromList?.training_location||'',attendance_date:legacyFromList?.completion_date||'',activity_id:legacyFromList?.activity_id||'',organiser:'',source_reference:'',assessment_reference:'',evidence_reference:''}));
  const {state}=useTrainer();
  const [showEditor,setShowEditor]=useState(tab==='add');
+ // Tabs are kept in the address so browser Back returns to the previous tab.
+ useEffect(()=>{const next=params.get('tab')||'records';if(!tabLabels[next])return;setTab(next);if(next!=='add')setShowEditor(false);},[params]);
  const [showCertificate,setShowCertificate]=useState(false);
  const [fileKey,setFileKey]=useState(0),[fileName,setFileName]=useState(''),[uploading,setUploading]=useState(false);
  const editorHeading=useRef(null),reviewHeading=useRef(null),feedback=useRef(null);
@@ -66,7 +67,7 @@ export default function DcsRegistry() {
  useEffect(()=>{if(error||notice)feedback.current?.focus();},[error,notice]);
  function selectTab(next) {
    setTab(next);
-   setParams(next==='records'?{}:{tab:next},{replace:true});
+   setParams(next==='records'?{}:{tab:next},{replace:(params.get('tab')||'records')===next});
    // Edit and + Programme fill the form before switching here, so never blank it in this step.
    if(next==='add')setShowEditor(true);
    if(next!=='add')setShowEditor(false);

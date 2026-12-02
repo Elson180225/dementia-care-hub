@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import {useLocation} from 'react-router-dom';
+import {useLocation, useNavigate} from 'react-router-dom';
 import { api } from "../../trainer-portal/TrainerContext";
 import Activities from "../../trainer-portal/pages/Activities";
 import OnlineEducationAdmin from "./learn-events/OnlineEducationAdmin";
@@ -14,8 +14,12 @@ export default function LearnEventsCMS({ initialTab = "sessions" }) {
   const {search,pathname}=useLocation();
   // Trainer Management (/admin/trainers) shows only the trainer tools, without the section bar.
   const trainerManagement=pathname.replace(/\/$/,'').endsWith('/admin/trainers');
-  const [activeTab, setActiveTab] = useState(()=>new URLSearchParams(search).get('section')==='library'?'library':initialTab);
-  useEffect(()=>{const params=new URLSearchParams(search);if(params.get('activity'))setActiveTab('sessions');else if(params.get('section')==='library')setActiveTab('library');},[search]);
+  // The section is kept in the address (?section=…) so browser Back returns to the previous section.
+  const navigate=useNavigate();
+  const SECTIONS=['library','sessions','online','physical','roadmap','outreach','trainers'];
+  const query=new URLSearchParams(search);
+  const activeTab=query.get('activity')?'sessions':SECTIONS.includes(query.get('section'))?query.get('section'):initialTab;
+  const setActiveTab=section=>{if(section!==activeTab)navigate({pathname,search:section===initialTab?'':`?section=${section}`});};
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

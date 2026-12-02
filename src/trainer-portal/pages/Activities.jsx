@@ -1,8 +1,8 @@
 import {teachingPermission,activityTiming,organiserRecord} from "../../../shared/trainer-governance";
 import UploadField from "../UploadField";
 import {validateEventPricing,normaliseRegistrationType} from "../../../shared/event-registration";
-import { Link, useSearchParams } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTrainer } from "../TrainerContext";
 import { ACTIVITY_TYPES, LANGUAGES, MODES, STATUS_LABEL } from "../constants";
 import { fmtDate } from "../selectors";
@@ -133,6 +133,24 @@ export default function Activities({
   useEffect(()=>{if(!admin)return;let active=true;fetch('/api/admin/learn-events-content').then(r=>{if(!r.ok)throw Error();return r.json();}).then(c=>{if(active)setProgrammes(c.physicalEducation?.programmes||[]);}).catch(()=>{});return()=>{active=false;};},[admin]);
   const [assigned, setAssigned] = useState([]);
   const [cancelling, setCancelling] = useState(null); // { id, reason, error }
+
+  // Opening the form adds a browser history step, so Back closes the form
+  // (returning to the listing) instead of leaving the page.
+  const navigate = useNavigate();
+  const formOpen = params.get("form") === "1";
+  const formPushed = useRef(false);
+  useEffect(() => {
+    if (editing && !formOpen) {
+      formPushed.current = true;
+      setParams(previous => { const next = new URLSearchParams(previous); next.set("form", "1"); return next; });
+    } else if (!editing && formOpen) {
+      if (formPushed.current) { formPushed.current = false; navigate(-1); }
+      else setParams(previous => { const next = new URLSearchParams(previous); next.delete("form"); return next; }, { replace: true });
+    }
+  }, [editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!formOpen && editing && formPushed.current) { formPushed.current = false; setEditing(null); }
+  }, [formOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const [deletingActivity, setDeletingActivity] = useState(null);
 
   // Search & Filter State
@@ -227,9 +245,6 @@ export default function Activities({
   async function save(saveMode = "draft") {
     const found = validate(editing.values);
     if(admin){try{validateEventPricing(editing.values.registrationType,editing.values.mode);}catch(e){found.registrationType=e.message;}}
-    if(admin && saveMode !== "draft" && editing.values.status === "published" && !editing.values.rightsConfirmed) {
-      found.rightsConfirmed="Confirm RCBC approval and publication permissions.";
-    }
     setErrors(found);
     if (Object.keys(found).length) {
       document.getElementById(Object.keys(found)[0])?.focus();
@@ -248,7 +263,8 @@ export default function Activities({
       ...(admin && {publicationReview:{
         ...Object.fromEntries(publicationFields.map(([key])=>[key,editing.values[key]])),
         content_approval_status:saveMode!=="draft"&&resolvedStatus==="published"?"approved":"pending",
-        rightsConfirmed:editing.values.rightsConfirmed===true,
+        // Choosing to publish is RCBC's confirmation; drafts are never approved.
+        rightsConfirmed:saveMode!=="draft"&&resolvedStatus==="published",
       }}),
     };
 
@@ -363,7 +379,7 @@ export default function Activities({
           {input("date", "Date & time", { type: "datetime-local", example: "Enter when the activity is scheduled to start, in Malaysia time (UTC+8)." })}
 
           {admin && (
-            <Field id="status" label="Record Status" hint="Choose the status to save. Published requires RCBC approval below.">
+            <Field id="status" label="Record Status" hint="Choose Published to show it on the website, or Draft to keep it private.">
               <select id="status" name="status" value={v.status || "published"} onChange={change}>
                 <option value="published">Published</option>
                 <option value="draft">Draft (Hidden from public)</option>
@@ -537,19 +553,7 @@ export default function Activities({
           />
 
           {admin&&<aside className="tp-card" aria-label="Intake preview"><h3>Public intake preview</h3><h4>{v.title||"Intake title"}</h4><p>{v.date||"Choose a date"} · {v.venue||"Venue to be confirmed"} {v.city}</p><p>{v.registrationType?<EventPriceLabel event={{mode:v.mode,registration_settings:{paid:v.registrationType==="paid",fee:v.registrationFee}}}/>:"Choose Free or Paid to preview pricing"}</p><p>{v.registrationMethod==="website"?"Register directly on the website":v.registrationMethod==="google"?"Register through Google Form":"Registration closed"}</p><p>Paid submissions require RCBC payment verification and approval. This preview does not create a booking.</p></aside>}
-          {admin && <fieldset className="tp-card">
-            <legend>Review &amp; publish</legend>
-            <p>{state.activities.find(a=>a.id===editing.id)?.isPublic?'Currently on the website.':'Currently private.'}</p>
-            {publicationFields.map(([key,label])=><label key={key} className="tp-field">{label}
-              {['qa_text','speaker_intro'].includes(key)
-                ? <textarea name={key} value={v[key]||''} onChange={change} rows={3}/>
-                : <input name={key} type={key.endsWith('_url')?'url':'text'} value={v[key]||''} onChange={change}/>}
-            </label>)}
-            <label className="tp-field"><span><input id="rightsConfirmed" type="checkbox" checked={!!v.rightsConfirmed}
-              onChange={e=>setEditing({...editing,values:{...v,rightsConfirmed:e.target.checked}})}/>
-              {' '}RCBC has checked the information and confirmed permission to publish the materials.</span></label>
-            {errors.rightsConfirmed && <p role="alert">{errors.rightsConfirmed}</p>}
-          </fieldset>}
+          {admin && v.status === "published" && <p className="tp-note">Saving publishes this activity on the website. It confirms RCBC has checked the details and has permission to publish them.</p>}
           <div className="tp-actions" style={{ marginTop: "1.5rem" }}>
             {admin ? (
               <>
