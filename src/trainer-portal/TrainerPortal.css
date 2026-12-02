@@ -364,3 +364,19 @@ img.tp-sidebar-avatar.has-photo, img.tp-account-avatar.has-photo { object-fit: c
 .photo-cropper-zoom { display: grid; gap: 4px; width: 100%; font-weight: 700; }
 .photo-cropper-zoom input { width: 100%; accent-color: var(--color-purple-600); }
 .photo-cropper-actions { display: flex; justify-content: flex-end; gap: 10px; width: 100%; }
+/* Volunteer Resource Pool list */
+.vol-intro { max-width: 900px; color: #4f4558; }
+.vol-error { color: #a12622; font-weight: 600; }
+.vol-filters { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(150px, 1fr)); gap: 12px 16px; align-items: end; }
+.vol-filters label { display: grid; gap: 6px; font-weight: 700; }
+.vol-filters input, .vol-filters select { min-height: 42px; padding: 8px 12px; border: 1px solid var(--color-purple-400); border-radius: 8px; font: inherit; font-weight: 400; background: #fff; }
+.vol-count { margin: 14px 0 8px; color: #5f566b; }
+.vol-table td { vertical-align: middle; }
+.vol-table td small { display: block; color: #6b6275; overflow-wrap: anywhere; }
+.vol-table tr.is-open > td { background: #faf8fc; }
+.vol-view { min-height: 36px; padding: 4px 14px; }
+.vol-details > td { background: #faf8fc; }
+.vol-details dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 24px; margin: 0 0 12px; }
+.vol-details dt { font-weight: 700; font-size: .88rem; color: #5f566b; }
+.vol-details dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .vol-filters { grid-template-columns: minmax(0, 1fr); } }
