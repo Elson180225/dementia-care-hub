@@ -4,7 +4,7 @@ export const STATUS_LABEL = {
   approved: "Approved",
   published: "Published",
   upcoming: "Upcoming",
-  past: "Past",
+  inprogress: "In progress",
   completed: "Completed",
   verified: "Checked by RCBC",
   archived: "Archived",
@@ -12,7 +12,7 @@ export const STATUS_LABEL = {
 };
 
 export const COMPLETION_LABEL = {
-  none: "Past",
+  none: "Completed",
   draft: "Draft",
   submitted: "Sent – waiting for RCBC to check",
   verified: "Checked by RCBC",

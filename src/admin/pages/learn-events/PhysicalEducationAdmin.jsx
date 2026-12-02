@@ -2,7 +2,6 @@ import {dcsProgrammeRecords} from '../../../../shared/programme-intakes';
 import { useState } from "react";
 import Activities from "../../../trainer-portal/pages/Activities";
 import TrackEditor from './TrackEditor';
-import TrackApplications from './TrackApplications';
 import './PhysicalEducationAdmin.css';
 import {isPlannedProgramme,canActivateProgramme,programmeLink} from '../../../../shared/programme-intakes';
 
@@ -81,7 +80,5 @@ export default function PhysicalEducationAdmin({ content, onSave }) {
       {<Activities key={selected.id} admin programmeId={selected.id} initialFilterMode="Physical" pageTitle={selected.code+' intakes'} newButtonLabel={isPlannedProgramme(selected)?'+ Prepare future intake':'+ Add intake'} defaultValues={{mode:'Physical',type:'Workshop',programmeId:selected.id,title:selected.code+' — ',registrationType:'paid',registrationMethod:'closed',language:selected.language||'',audience:selected.suitableFor||selected.roleCategory||''}}/>}
     </section>:<section aria-label="Programmes"><label className="tp-field">Search programmes<input value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} placeholder="Programme code or title"/></label>
     <div className="programme-admin-grid">{programmes.filter(p=>(p.code+' '+p.title).toLowerCase().includes(searchQuery.toLowerCase())).map(p=><article className="tp-card" key={p.id}><span className="track-kicker">{p.trackNumber} · {isPlannedProgramme(p)?'Planned programme':'Education programme'}</span><h3>{p.code} — {p.title}</h3><p>{p.roleCategory}</p><p>{p.shortIntro}</p><p>{p.sessions} · {p.language}</p><div className="tp-actions"><button className="tp-btn tp-btn-ghost" onClick={()=>openEdit(p)}>Edit programme</button><button className="tp-btn" onClick={()=>setSelectedId(p.id)}>Manage intakes</button><a href={programmeLink(p)}>Permanent programme link</a></div></article>)}</div></section>}
-    <details className="tp-note"><summary>Other physical events and existing unlinked intakes</summary><p>Edit an existing event to link it to its programme, rather than creating a duplicate.</p><Activities admin programmeId="" initialFilterMode="Physical" pageTitle="Other physical events" defaultValues={{mode:'Physical',type:'Workshop'}}/></details>
-    <details className="tp-note"><summary>Legacy applications (read-only archive)</summary><TrackApplications/></details>
   </div>;
 }

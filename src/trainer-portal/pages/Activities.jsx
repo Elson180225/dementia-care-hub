@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTrainer } from "../TrainerContext";
 import { ACTIVITY_TYPES, LANGUAGES, MODES, STATUS_LABEL } from "../constants";
+import { timeStatus } from "../activityTime";
 import { fmtDate } from "../selectors";
 import { Field, StatusChip, describe } from "../ui";
 import EventCard from "../EventCard";
@@ -104,11 +105,6 @@ function validate(v) {
 }
 
 // Published activities show whether they are still to come or already held.
-const timeStatus = (a) => {
-  if (a.status !== "published" || a.cancelledAt || a.postponedAt) return a.status;
-  const end = new Date(a.endDate || a.date);
-  return Number.isNaN(end.getTime()) ? a.status : end < new Date() ? "past" : "upcoming";
-};
 
 const publicationFields = [
   ['source_url','Original source / Facebook post'], ['speaker_name','Speaker name'],
@@ -200,7 +196,8 @@ export default function Activities({
             values: {
               ...Object.fromEntries(Object.keys(blank).map((k) => [k, a[k] ?? ""])),
               endDate:a.endDate||new Date(new Date(a.date+'+08:00').getTime()+Number(a.plannedHours)*3600000+28800000).toISOString().slice(0,16),
-              status: a.status || "published",
+              // Admins only choose Publish or Draft; the stored workflow status is kept on save.
+              status: admin ? (a.status === "draft" ? "draft" : "published") : a.status || "published",
               registrationType: normaliseRegistrationType(a.registrationType),
               ...Object.fromEntries(publicationFields.map(([key])=>[key,a[key]||""])),
             },
@@ -260,7 +257,9 @@ export default function Activities({
     const id = editing.id ?? crypto.randomUUID();
     const venue = editing.values.mode === "Online" ? "Online" : editing.values.venue;
     const currentActivity = state.activities.find((a) => a.id === id);
-    const resolvedStatus = editing.values.status || (currentActivity?.status ?? (saveMode === "publish" ? "published" : "draft"));
+    let resolvedStatus = editing.values.status || (currentActivity?.status ?? (saveMode === "publish" ? "published" : "draft"));
+    // Publishing an activity that is already finished keeps its completed record.
+    if (admin && resolvedStatus === "published" && ["completed", "verified", "archived"].includes(currentActivity?.status)) resolvedStatus = currentActivity.status;
     const payload = {
       id,
       ...editing.values,
@@ -307,7 +306,7 @@ export default function Activities({
       if (filterStatus !== "all") {
         if (filterStatus === "cancelled") {
           if (!a.cancelledAt) return false;
-        } else if (a.status !== filterStatus) {
+        } else if (a.status !== filterStatus && timeStatus(a) !== filterStatus) {
           return false;
         }
       }
@@ -386,11 +385,10 @@ export default function Activities({
           {input("date", "Date & time", { type: "datetime-local", example: "Enter when the activity is scheduled to start, in Malaysia time (UTC+8)." })}
 
           {admin && (
-            <Field id="status" label="Record Status" hint="Choose Published to show it on the website, or Draft to keep it private.">
-              <select id="status" name="status" value={v.status || "published"} onChange={change}>
-                <option value="published">Published</option>
-                <option value="draft">Draft (Hidden from public)</option>
-                <option value="approved">Approved (Awaiting publish)</option>
+            <Field id="status" label="Status" hint="Publish shows it on the website; Draft keeps it private. Upcoming, In progress and Completed follow the event date automatically.">
+              <select id="status" name="status" value={v.status === "draft" ? "draft" : "published"} onChange={change}>
+                <option value="published">Publish</option>
+                <option value="draft">Draft</option>
               </select>
             </Field>
           )}
@@ -858,13 +856,12 @@ export default function Activities({
           aria-label="Filter by status"
         >
           <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="approved">Approved</option>
-          <option value="submitted">Submitted</option>
-          <option value="draft">Draft</option>
-          <option value="returned">Returned</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="inprogress">In progress</option>
           <option value="completed">Completed</option>
-          <option value="verified">Verified</option>
+          <option value="draft">Draft</option>
+          <option value="submitted">Waiting for RCBC review</option>
+          <option value="returned">Returned</option>
           <option value="archived">Archived</option>
           <option value="cancelled">Cancelled</option>
         </select>
