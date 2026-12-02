@@ -608,7 +608,7 @@ export default function Records({ module = 'website' }) {
               <p>Consent recorded {new Date(r.consent_at).toLocaleString('en-MY', ZONE)} · {r.consent_version}</p>
               <p>Brevo: {r.brevo_status === 'synced' ? (r.unsubscribed_at ? 'removed from the email list' : 'on the email list') : r.brevo_status === 'failed' ? `could not be updated (${r.brevo_error || 'see Brevo'})` : 'waiting to update'}</p>
             </>}
-            {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.replies_sent > 0 && <p>Replied by email: {r.replies_sent === 1 ? 'once' : `${r.replies_sent} times`}, last on {fmt(r.last_reply_at)}</p>}{r.admin_comment && <p>Latest note: {r.admin_comment}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
+            {kind === "enquiries" && <><p><a href={`mailto:${r.email}`}>{r.email}</a> · {r.type}</p><p style={{whiteSpace:'pre-wrap'}}>{r.message}</p><p>Received: {fmt(r.received_at)}{r.followed_up_at && ` · Followed up: ${fmt(r.followed_up_at)}`}{r.closed_at && ` · Closed: ${fmt(r.closed_at)}`}</p><p>Email notification: {r.notification_status === 'sent' ? 'Sent to RCBC' : r.notification_status || 'Pending'}</p>{r.notification_error && <p>{r.notification_error}</p>}{r.replies_sent > 0 && <p>Replied by email: {r.replies_sent === 1 ? 'once' : `${r.replies_sent} times`}, last on {fmt(r.last_reply_at)}</p>}{r.notification_status === 'failed' && <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => { setBusy(true); try { await api('/api/admin/enquiry-notification-retry',{id:r.id}); setNotice('Email queued for another delivery attempt.'); await load(); } catch(e) { setNotice(e.message); } finally { setBusy(false); } }}>Retry notification</button>}</>}
             {reviewed ? (
               <>
                 <p>Source: {r.source || <em>none yet</em>} · Last reviewed: {fmt(r.last_reviewed_at)}</p>
@@ -645,6 +645,15 @@ export default function Records({ module = 'website' }) {
                   catch (e) { setNotice(e.message); }
                   finally { setBusy(false); }
                 }}>Close without reply</button>
+              )}
+              {kind === "enquiries" && replyingTo !== r.id && r.status === "closed" && (
+                <button className="tp-btn tp-btn-ghost" disabled={busy} onClick={async () => {
+                  if (!window.confirm(`Delete the enquiry from ${r.name || r.email}? This removes it and its replies permanently and cannot be undone.`)) return;
+                  setBusy(true);
+                  try { await api("/api/admin/enquiry-delete", { id: r.id }); setNotice("Enquiry deleted."); await load(); }
+                  catch (e) { setNotice(e.message); }
+                  finally { setBusy(false); }
+                }}>Delete</button>
               )}
               {kind === "dcs_certificates" && (r.status === "valid"
                 ? <button className="tp-btn tp-btn-ghost" disabled={busy} title="Copy this certificate into the DCS Training & Certification Registry"
