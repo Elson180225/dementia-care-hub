@@ -48,7 +48,7 @@ const WHERE_SHOWN = {
   faqs: { text: "Understanding Dementia → Frequently asked questions. All of the site's FAQs are listed here; edit, add or unpublish them and the page follows. Only FAQs set to Published are shown.", link: "/understand-dementia#understand-faq" },
   content_pages: { text: "Depends on the slug: about-… sections on About the Project, caregiver-… topics in Caregiver Support, advance-planning in Find Help & Support, home as \"Project updates\" on the Home page, and understand-dementia at the top of Understanding Dementia. Only Published items are shown.", link: "/about" },
   dcs_certificates: { text: "Not shown on the public website. This is the older certificate list; use Copy to registry to make a certificate searchable and verifiable in the DCS Training & Certification Registry." },
-  organisations: { text: "Contact details shared by all of this organisation's services. They appear with each published service on Support Services, Support Groups and the Resource Finder.", link: "/find-help/resource-finder" },
+  organisations: { text: "Each organisation and the services it offers. Published services appear on Support Services and the Resource Finder; services in the Support group category also appear on Caregiver Support → Support groups.", link: "/find-help/resource-finder" },
   directory_services: { text: "Find Help & Support → Support Services, Support Groups (for support-group services) and the Resource Finder, once Published and linked to an organisation.", link: "/find-help/support-services" },
 };
 // Longer text shown in its own "Details" section.
@@ -63,7 +63,7 @@ const ADVANCE_PLANNING = {
 const enquiryStatus = value => enquiryStatuses[value] || value;
 const modules = {
   website: { title: 'Content & Resources', kinds: ['learning_resources', 'faqs', 'content_pages', 'dcs_certificates'] },
-  directory: { title: 'Directory Management', kinds: ['organisations', 'directory_services'] },
+  directory: { title: 'Directory Management', kinds: ['organisations'] },
   communications: { title: 'Enquiries & Subscribers', kinds: ['enquiries', 'subscribers'] },
 };
 const legacyEnquiryTypes = ['Education & Events', 'Collaboration', 'Website & Resources', 'Others'];
@@ -272,6 +272,8 @@ export default function Records({ module = 'website' }) {
   const [replyingTo, setReplyingTo] = useState(null);
   // Organisation edit form also edits that organisation's service listing(s).
   const [orgServices, setOrgServices] = useState([]);
+  const [allServices, setAllServices] = useState([]);
+  const SERVICE_CATEGORY_LABEL = { healthcare: "Healthcare", services: "Care service", "support-group": "Support group", financial: "Financial help", equipment: "Equipment & products", information: "Information" };
   const SERVICE_FIELDS = [["service_type", "Type of support / service name"], ["description", "Service description", "textarea"], ["opening_hours", "Opening hours"], ["eligibility", "Who it is for (eligibility)", "textarea"], ["fees", "Fees"]];
 
   // Browser Back should step back inside this page (close the form, then the
@@ -364,6 +366,13 @@ export default function Records({ module = 'website' }) {
     }).catch(() => { if (live) setOrgServices([]); });
     return () => { live = false; };
   }, [kind, editing?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (kind !== "organisations") return;
+    let live = true;
+    api("/api/admin/records/directory_services").then(list => { if (live) setAllServices(list); }).catch(() => {});
+    return () => { live = false; };
+  }, [kind, rows]);
 
   async function saveOrgServices(organisationId) {
     const svc = recordTypes.directory_services;
@@ -484,21 +493,38 @@ export default function Records({ module = 'website' }) {
               </details>}
             </>;
           })()}
-          {kind === "organisations" && orgServices.map((item, index) => (
-            <section className="rec-section" key={item.id || "new"}>
-              <h2>{orgServices.length > 1 ? `Service details ${index + 1}` : "Service details"}</h2>
-              {!item.id && <p className="tp-dev">Optional. Fill in the service name to add this organisation to the directory.</p>}
-              <div className="rec-grid">{SERVICE_FIELDS.map(([name, label, type]) => {
-                const id = `svc-${index}-${name}`;
-                const change = e => setOrgServices(list => list.map((x, i) => i === index ? { ...x, changed: true, values: { ...x.values, [name]: e.target.value } } : x));
-                return <div className={`rec-cell${type === "textarea" ? " is-wide" : ""}`} key={name}>
-                  <Field id={id} label={label}>{type === "textarea"
-                    ? <textarea id={id} rows={3} value={item.values[name] || ""} onChange={change} />
-                    : <input id={id} value={item.values[name] || ""} onChange={change} />}</Field>
-                </div>;
-              })}</div>
-            </section>
-          ))}
+          {kind === "organisations" && <section className="rec-section">
+            <h2>Services offered</h2>
+            <p className="tp-dev">Each service appears in the directory with this organisation's contact details. Choose Support group to show it on Caregiver Support → Support groups.</p>
+          </section>}
+          {kind === "organisations" && orgServices.map((item, index) => {
+            const update = (name, value) => setOrgServices(list => list.map((x, i) => i === index ? { ...x, changed: true, values: { ...x.values, [name]: value } } : x));
+            const sv = item.values;
+            return <fieldset className="rec-section org-service" key={item.id || `new-${index}`}>
+              <legend>{sv.service_type?.trim() || (item.id ? `Service ${index + 1}` : "New service")}</legend>
+              <div className="rec-grid">
+                <div className="rec-cell"><Field id={`svc-${index}-category`} label="Category">
+                  <select id={`svc-${index}-category`} value={sv.category || "services"} onChange={e => update("category", e.target.value)}>
+                    {Object.entries(SERVICE_CATEGORY_LABEL).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                  </select></Field></div>
+                {sv.category === "support-group" && <div className="rec-cell"><Field id={`svc-${index}-group`} label="Group type">
+                  <select id={`svc-${index}-group`} value={sv.group_type || ""} onChange={e => update("group_type", e.target.value)}>
+                    <option value="">Choose</option>{["Government-led", "NGO / private", "Community-led"].map(g => <option key={g} value={g}>{g}</option>)}
+                  </select></Field></div>}
+                {SERVICE_FIELDS.map(([name, label, type]) => {
+                  const id = `svc-${index}-${name}`;
+                  return <div className={`rec-cell${type === "textarea" ? " is-wide" : ""}`} key={name}>
+                    <Field id={id} label={label}>{type === "textarea"
+                      ? <textarea id={id} rows={3} value={sv[name] || ""} onChange={e => update(name, e.target.value)} />
+                      : <input id={id} value={sv[name] || ""} onChange={e => update(name, e.target.value)} />}</Field>
+                  </div>;
+                })}
+                <div className="rec-cell"><label className="org-service-publish"><input type="checkbox" checked={sv.publication_status === "published"} onChange={e => update("publication_status", e.target.checked ? "published" : "unpublished")} /> Show this service on the website</label></div>
+              </div>
+              {!item.id && orgServices.length > 1 && <button type="button" className="tp-btn tp-btn-ghost" onClick={() => setOrgServices(list => list.filter((_, i) => i !== index))}>Remove this new service</button>}
+            </fieldset>;
+          })}
+          {kind === "organisations" && <button type="button" className="tp-btn tp-btn-ghost org-add-service" onClick={() => setOrgServices(list => [...list, { id: null, changed: true, values: { ...toForm(recordTypes.directory_services), category: "services", publication_status: "published" } }])}>+ Add another service</button>}
           {kind === 'content_pages' && <aside className="tp-card"><h2>Text preview</h2><h3>{v.title || 'Page title'}</h3><p style={{whiteSpace:'pre-wrap'}}>{v.body || 'Your text will appear here.'}</p></aside>}
           <div className="tp-actions">
             <button className="tp-btn" disabled={busy}>{busy ? "Saving..." : "Save"}</button>
@@ -517,13 +543,13 @@ export default function Records({ module = 'website' }) {
     <>
       <h1>{title}</h1>
       {module === 'website' && <EmailInventory />}
-      {module === 'directory' && <p>Manage shared contact details in Organisations. Link each service listing to its organisation to publish it in the relevant public directory views.</p>}
+      {module === 'directory' && <p>Add an organisation once, then list each service it offers (day care, support group, training…) inside its Edit form.</p>}
       <div className="tp-toolbar">
-        <Field id="kind" label="Show" example="Choose which kind of item to list and edit.">
+        {kinds.length > 1 && <Field id="kind" label="Show" example="Choose which kind of item to list and edit.">
           <select id="kind" value={kind} onChange={(e) => navigate({ search: `?kind=${e.target.value}` })}>
             {kinds.map((k) => <option key={k} value={k}>{recordTypes[k].label}</option>)}
           </select>
-        </Field>
+        </Field>}
         {!config.readonlyCreate && (
           <button className="tp-btn" onClick={() => { setErrors({}); setEditing({ values: toForm(config) }); }}>
             Add item
@@ -571,6 +597,10 @@ export default function Records({ module = 'website' }) {
           <li key={r.id} className="tp-card">
             <h2>{r[config.title] || "(untitled)"}</h2>
             {r.category && <p className="tp-dev">{r.organisation_name ? `${r.organisation_name} · ` : ''}{r.category}</p>}
+            {kind === "organisations" && (() => {
+              const mine = allServices.filter(svc => svc.organisation_id === r.id);
+              return <p className="org-services-summary"><strong>Services:</strong> {mine.length ? mine.map(svc => `${svc.service_type} (${SERVICE_CATEGORY_LABEL[svc.category] || svc.category}${svc.publication_status === "published" ? "" : ", hidden"})`).join(" · ") : "none yet — add one in Edit"}</p>;
+            })()}
             {kind === 'subscribers' && <>
               <p>{r.email}</p>
               <p>{[r.country || 'Country not recorded', r.state, r.city].filter(Boolean).join(' · ')}</p>
