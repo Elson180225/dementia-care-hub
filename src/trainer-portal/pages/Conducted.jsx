@@ -53,12 +53,11 @@ export default function Conducted({admin=false}) {
           <EventCard key={a.id} activity={a} wide={openId === a.id}
             status={<StatusChip status={a.completion.status} labels={COMPLETION_LABEL} />}>
             <p>{a.activityReference} · {a.organiserName} · {a.completion.actualStart || a.date}</p>
-            {admin&&a.completion.status==='verified'&&<button type="button" className="tp-btn tp-btn-ghost" onClick={()=>{const reason=window.prompt('Why does this verified completion need correction? Verified totals will exclude it until it is checked again.');if(reason?.trim())dispatch({type:'COMPLETION_REOPEN',id:a.id,comment:reason.trim()});}}>Reopen for correction</button>}
             {(a.trainers||[]).map(t=><div key={t.trainerId}><p>{t.name} · {t.topic||'Topic not recorded'} · {t.role} · {t.hours??'—'} hours · {t.contributionStatus||'pending'} {t.reviewComment}</p>{a.completion.status!=='none'&&t.trainerId===state.session?.id&&['pending','returned'].includes(t.contributionStatus)&&<button className="tp-btn tp-btn-ghost" onClick={()=>{const hours=window.prompt('Confirm or correct your actual individual hours (maximum '+a.completion.eventHours+')',String(t.hours??''));if(hours!==null&&hours!=='')dispatch({type:'CONTRIBUTION_CONFIRM',id:a.id,hours});}}>Confirm my contribution</button>}</div>)}
             {a.completion.status === "returned" && a.completion.adminComment && (
               <p className="tp-note">Comment from RCBC: {a.completion.adminComment}</p>
             )}
-            {["none", "draft", "returned"].includes(a.completion.status) && (admin || a.created_by === state.session?.id) && openId !== a.id && (
+            {["none", "draft", "returned"].includes(a.completion.status) && !admin && a.created_by === state.session?.id && openId !== a.id && (
               <button className="tp-btn tp-btn-ghost" onClick={() => open(a)}>Record how it went</button>
             )}
             {openId === a.id && (
